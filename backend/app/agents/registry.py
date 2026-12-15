@@ -18,8 +18,10 @@ from .implementations import (
     RiskComplianceAgent,
     SalesAgent,
 )
+from .software_factory import SoftwareFactoryAgent
 
 AGENT_CLASSES: list[type[BaseAgent]] = [
+    SoftwareFactoryAgent,
     CEOAgent,
     MarketResearchAgent,
     BusinessStrategyAgent,

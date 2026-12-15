@@ -104,6 +104,10 @@ class BaseAgent:
                 result = self.browse_site(db, task) or {}
             elif task.kind == "register_account":
                 result = self.register_account(db, task) or {}
+            elif task.kind == "workflow_step":
+                from ..services import workflows
+
+                result = workflows.execute_step(db, task) or {}
             else:
                 result = self.handle(db, task) or {}
             # reflection on success
@@ -245,6 +249,8 @@ class BaseAgent:
         force_json: bool = False,
         max_tokens: int = 700,
     ) -> tuple[str, bool]:
+        from ..services import model_intelligence
+
         result = self.ai.complete(
             db,
             agent_slug=self.slug,
@@ -252,5 +258,6 @@ class BaseAgent:
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
             force_json=force_json,
             max_tokens=max_tokens,
+            preferred_models=model_intelligence.preferred_models(task_kind),
         )
         return result.text, result.ok

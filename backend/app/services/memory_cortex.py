@@ -65,6 +65,12 @@ def record_episode(
     db.add(ep)
     db.flush()
     audit.record(db, actor=agent_slug, action="memory.episode", entity="memory_episode", entity_id=ep.id, data={"kind": kind, "outcome": outcome})
+    try:
+        from . import vector_store
+
+        vector_store.upsert(f"ep:{ep.id}", embeddings.embed(f"{title} {content}"), {"type": "episode", "agent": agent_slug, "title": title, "outcome": outcome})
+    except Exception:  # noqa: BLE001
+        pass
     return ep
 
 
@@ -122,12 +128,24 @@ def learn_fact(
         )
         db.add(fact)
         db.flush()
+        try:
+            from . import vector_store
+
+            vector_store.upsert(f"fact:{fact.id}", embeddings.embed(text), {"type": "fact", "agent": agent_slug, "subject": subject, "predicate": predicate})
+        except Exception:  # noqa: BLE001
+            pass
         return fact
     existing.object = obj[:4000]
     existing.confidence = max(existing.confidence, confidence)
     existing.importance = max(existing.importance, importance)
     existing.embedding = embeddings.to_json(embeddings.embed(text))
     db.flush()
+    try:
+        from . import vector_store
+
+        vector_store.upsert(f"fact:{existing.id}", embeddings.embed(text), {"type": "fact", "agent": agent_slug, "subject": subject, "predicate": predicate})
+    except Exception:  # noqa: BLE001
+        pass
     return existing
 
 

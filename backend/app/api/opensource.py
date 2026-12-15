@@ -10,6 +10,7 @@ from ..config import Settings, get_settings
 from ..db import get_db
 from ..deps import require_owner
 from ..models import CapabilityMatrix, TaskRecord, TaskVerification, TechCandidate
+from ..services import observability, workflows, mcp_gateway, model_intelligence
 from ..services import opensource_discovery, tech_inventory, verification
 
 router = APIRouter(prefix="/api", tags=["opensource"], dependencies=[Depends(require_owner)])
@@ -92,3 +93,60 @@ def verify_task(task_id: int, body: dict = Body(default={}), db: Session = Depen
 @router.get("/tasks/{task_id}/verification")
 def verification_status(task_id: int, db: Session = Depends(get_db)):
     return verification.status(db, task_id)
+
+
+# ---------------- observability ---------------- #
+@router.get("/observability/system")
+def obs_system(days: int = 30, db: Session = Depends(get_db)):
+    return observability.system_metrics(db, days=days)
+
+
+@router.get("/observability/agents")
+def obs_agents(days: int = 30, db: Session = Depends(get_db)):
+    return observability.agent_metrics(db, days=days)
+
+
+# ---------------- workflows ---------------- #
+@router.post("/workflows/run")
+def workflow_run(body: dict = Body(...), db: Session = Depends(get_db)):
+    steps = body.get("steps") or []
+    tasks_out = workflows.run_workflow(db, name=str(body.get("name", "workflow")), steps=steps, created_by=str(body.get("created_by", "owner")))
+    return {"task_ids": [t.id for t in tasks_out]}
+
+
+@router.post("/workflows/execute-step/{task_id}")
+def workflow_exec(task_id: int, db: Session = Depends(get_db)):
+    task = db.get(TaskRecord, task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="task not found")
+    result = workflows.execute_step(db, task)
+    return {"ok": True, "result": result}
+
+
+# ---------------- mcp ---------------- #
+@router.post("/mcp/discover")
+def mcp_discover(body: dict = Body(...)):
+    tools = mcp_gateway.discover_tools(str(body.get("server_url", "")))
+    return {"tools": tools}
+
+
+@router.post("/mcp/import")
+def mcp_import(body: dict = Body(...), db: Session = Depends(get_db)):
+    n = mcp_gateway.import_tools(db, str(body.get("server_url", "")), str(body.get("server_name", "srv")))
+    return {"imported": n}
+
+
+@router.post("/mcp/call")
+def mcp_call(body: dict = Body(...)):
+    return mcp_gateway.call_mcp(str(body.get("server_url", "")), str(body.get("tool", "")), body.get("args") or {})
+
+
+# ---------------- model intelligence ---------------- #
+@router.get("/models/routing")
+def models_routing():
+    return model_intelligence.routing_table()
+
+
+@router.get("/models/costs")
+def models_costs(days: int = 30, db: Session = Depends(get_db)):
+    return model_intelligence.cost_summary(db, days=days)

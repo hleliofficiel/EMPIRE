@@ -9,7 +9,7 @@
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](backend/requirements.txt)
 [![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=nextdotjs)](frontend/package.json)
-[![Tests](https://img.shields.io/badge/tests-61%20passed-brightgreen)](docs/PHASES.md)
+[![Tests](https://img.shields.io/badge/tests-83%20passed-brightgreen)](docs/PHASES.md)
 [![Languages](https://img.shields.io/badge/languages-8-informational)](#languages)
 [![Docker](https://img.shields.io/badge/Docker%20Compose-ready-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
 
@@ -36,7 +36,7 @@ This repository is a working implementation, not a design document. It turns one
 
 <sub>The owner dashboard: active agents, audit chain status and owner requests in one place.</sub>
 
-## The ten agents
+## The eleven agents
 
 | Agent | Main duty |
 |---|---|

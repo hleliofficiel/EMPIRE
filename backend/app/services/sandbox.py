@@ -76,7 +76,7 @@ def run_python(
     }
     try:
         completed = subprocess.run(
-            [sys.executable, "-I", str(target), *(args or [])],
+            [sys.executable, "-I", "-B", str(target), *(args or [])],
             cwd=str(workdir),
             env=env,
             capture_output=True,

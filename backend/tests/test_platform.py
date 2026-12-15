@@ -94,6 +94,25 @@ def test_software_factory_writes_and_runs(db, settings):
     assert (ws / "main.py").exists()
 
 
+def test_code_agent_self_corrects(db, settings):
+    from app.services import code_agent, sandbox
+
+    # failing then fixed via fix_fn
+    def fix_fn(code, err):
+        return code.replace("return 1", "return 2")
+
+    ws = "ca-test-1"
+    loader = "import importlib.util, os\nspec=importlib.util.spec_from_file_location('main', os.path.join(os.path.dirname(__file__), 'main.py'))\nm=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\nassert m.f() == 2\n"
+    files = {"main.py": "def f():\n    return 1\n", "test_main.py": loader}
+    res = code_agent.run_loop(workspace=ws, files=files, test_file="test_main.py", fix_fn=fix_fn, max_iters=3, settings=settings)
+    assert res["ok"] is True
+    assert res["iterations"] <= 3
+    # no fix_fn path fails cleanly
+    files2 = {"main.py": "def f():\n    return 1\n", "test_main.py": loader}
+    res2 = code_agent.run_loop(workspace="ca-test-2", files=files2, test_file="test_main.py", fix_fn=None, settings=settings)
+    assert res2["ok"] is False
+
+
 def test_platform_api(client):
     login = client.post("/api/auth/owner/login", json={"password": "test-owner-password"})
     headers = {"Authorization": f"Bearer {login.json()['access_token']}"}

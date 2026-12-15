@@ -104,6 +104,12 @@ class Settings(BaseSettings):
     browser_allowed_domains: str = ""
     browser_user_agent: str = "Mozilla/5.0 (compatible; AutonomousAIEmpireBot/2.0)"
 
+    # --- optional observability ---
+    otel_endpoint: str = ""
+    langfuse_public_key: str = ""
+    langfuse_secret_key: str = ""
+    langfuse_host: str = ""
+
     @property
     def data_path(self) -> Path:
         path = Path(self.data_dir)

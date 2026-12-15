@@ -72,14 +72,56 @@ class BaseAgent:
         raise NotImplementedError
 
     def execute(self, db: Session, task: TaskRecord) -> dict:
-        """Dispatch shared capability tasks, then the agent's own work."""
-        if task.kind == "self_develop":
-            return self.self_develop(db)
-        if task.kind == "browse_site":
-            return self.browse_site(db, task)
-        if task.kind == "register_account":
-            return self.register_account(db, task)
-        return self.handle(db, task)
+        """Dispatch shared capability tasks, then the agent's own work.
+
+        Wrapped with tracing, awareness (memory context) and reflection so
+        every agent learns from every task.
+        """
+        from ..services import tracing, tool_registry, memory_cortex, reflection
+
+        settings = self.settings
+        trace_id = tracing.new_trace_id()
+        span = tracing.start_span(
+            db,
+            trace_id=trace_id,
+            name=f"task:{task.kind}:{task.title[:60]}",
+            kind="task",
+            agent_slug=self.slug,
+            task_id=task.id,
+            data={"priority": task.priority},
+        )
+        # awareness: load relevant memory into working memory
+        try:
+            ctx = memory_cortex.build_context(db, agent_slug=self.slug, task_title=task.title, task_description=task.description)
+            if ctx.get("facts") or ctx.get("episodes"):
+                memory.remember(db, self.slug, "_last_context", ctx, scope="short_term", importance=1)
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            if task.kind == "self_develop":
+                result = self.self_develop(db) or {}
+            elif task.kind == "browse_site":
+                result = self.browse_site(db, task) or {}
+            elif task.kind == "register_account":
+                result = self.register_account(db, task) or {}
+            else:
+                result = self.handle(db, task) or {}
+            # reflection on success
+            try:
+                refl = reflection.reflect(db, agent_slug=self.slug, task=task, result=result, settings=settings)
+                result = dict(result)
+                result["_reflection"] = refl
+            except Exception:  # noqa: BLE001
+                pass
+            tracing.finish_span(db, span, status="ok", data={"result_keys": list(result.keys())[:10]})
+            return result
+        except Exception as exc:  # noqa: BLE001
+            try:
+                reflection.reflect(db, agent_slug=self.slug, task=task, result=None, error=str(exc), settings=settings)
+            except Exception:  # noqa: BLE001
+                pass
+            tracing.finish_span(db, span, status="error", data={"error": str(exc)[:300]})
+            raise
 
     def self_develop(self, db: Session) -> dict:
         """Review own work, write lessons and propose safe improvements."""
@@ -153,6 +195,39 @@ class BaseAgent:
     # -- helpers ----------------------------------------------------------- #
     def notify(self, db: Session, text: str) -> None:
         notifications.notify(db, text, self.sender)
+
+    # -- cognition --------------------------------------------------------- #
+    def recall_context(self, db: Session, query: str = "", limit: int = 6) -> str:
+        from ..services import memory_cortex
+
+        ctx = memory_cortex.build_context(
+            db, agent_slug=self.slug, task_title=query or self.mission, task_description="", limit=limit
+        )
+        return memory_cortex.context_text(ctx)
+
+    def use_tool(self, db: Session, name: str, args: dict | None = None, task_id: int | None = None) -> dict:
+        from ..services import tool_registry
+
+        tool_registry.ensure_seeded(db, self.settings)
+        return tool_registry.call_tool(
+            db, name=name, args=args or {}, agent_slug=self.slug, settings=self.settings, task_id=task_id
+        )
+
+    def record_experience(
+        self, db: Session, *, title: str, content: str, outcome: str = "success", importance: int = 1, tags: str = ""
+    ) -> None:
+        from ..services import memory_cortex
+
+        memory_cortex.record_episode(
+            db, agent_slug=self.slug, title=title, content=content, outcome=outcome, importance=importance, tags=tags
+        )
+
+    def learn(self, db: Session, *, subject: str, predicate: str, obj: str, confidence: float = 1.0, importance: int = 1) -> None:
+        from ..services import memory_cortex
+
+        memory_cortex.learn_fact(
+            db, agent_slug=self.slug, subject=subject, predicate=predicate, obj=obj, confidence=confidence, importance=importance
+        )
 
     def remember(self, db: Session, key: str, value, scope: str = "long_term", importance: int = 1):
         return memory.remember(db, self.slug, key, value, scope=scope, importance=importance)

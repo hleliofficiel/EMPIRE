@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..agents.registry import build_agent
+from ..agents.registry import AGENTS_BY_SLUG, build_agent
 from ..config import Settings, get_settings
 from ..logging_setup import get_logger
 from ..models import TaskRecord
@@ -37,13 +37,30 @@ class Orchestrator:
         self.sender = sender
 
     def agent_for(self, slug: str):
-        return build_agent(
-            slug,
-            settings=self.settings,
-            search_provider=self.search_provider,
-            ai_manager=self.ai,
-            sender=self.sender,
-        )
+        if slug in AGENTS_BY_SLUG:
+            return build_agent(
+                slug,
+                settings=self.settings,
+                search_provider=self.search_provider,
+                ai_manager=self.ai,
+                sender=self.sender,
+            )
+        from sqlalchemy import select
+        from ..models import SpecialistAgent
+        from . import agent_factory
+
+        db = None
+        try:
+            from ..db import get_session_factory
+
+            db = get_session_factory(self.settings)()
+            spec = db.execute(select(SpecialistAgent).where(SpecialistAgent.slug == slug)).scalar_one_or_none()
+        finally:
+            if db is not None:
+                db.close()
+        if spec is None:
+            raise KeyError(f"unknown agent {slug}")
+        return agent_factory.instantiate(spec, settings=self.settings, search_provider=self.search_provider, ai_manager=self.ai, sender=self.sender)
 
     # -- execution --------------------------------------------------------- #
     def run_task(self, db: Session, task: TaskRecord) -> dict:

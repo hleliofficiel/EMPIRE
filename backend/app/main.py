@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
 
-from .api import auth, capabilities, company, customers, dashboard, finance, payments, research, telegram
+from .api import auth, capabilities, cognitive, company, customers, dashboard, finance, payments, research, telegram
 from .config import get_settings
 from .db import init_db
 from .logging_setup import configure_logging, get_logger
@@ -37,7 +37,7 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type", "Stripe-Signature"],
 )
 
-for router in (auth, capabilities, company, customers, dashboard, finance, payments, research, telegram):
+for router in (auth, capabilities, cognitive, company, customers, dashboard, finance, payments, research, telegram):
     app.include_router(router.router)
 
 

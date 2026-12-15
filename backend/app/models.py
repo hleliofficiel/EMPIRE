@@ -483,6 +483,175 @@ class WebAccount(TimestampMixin, Base):
     password_secret: Mapped[str] = mapped_column(Text, default="")
 
 
+# --------------------------------------------------------------------------- #
+# Cognitive layer: memory, knowledge graph, tools, tracing, approvals, agents
+# --------------------------------------------------------------------------- #
+
+class MemoryEpisode(TimestampMixin, Base):
+    """Episodic memory: one event/experience an agent lived through."""
+
+    __tablename__ = "memory_episodes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    agent_slug: Mapped[str] = mapped_column(String(64), index=True)
+    task_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    kind: Mapped[str] = mapped_column(String(32), default="task")  # task|observation|conversation|reflection
+    title: Mapped[str] = mapped_column(String(300), default="")
+    content: Mapped[str] = mapped_column(Text, default="")
+    outcome: Mapped[str] = mapped_column(String(24), default="unknown")  # success|failure|partial|unknown
+    importance: Mapped[int] = mapped_column(Integer, default=1)
+    embedding: Mapped[str] = mapped_column(Text, default="[]")  # JSON list of floats
+    consolidated: Mapped[bool] = mapped_column(Boolean, default=False)
+    tags: Mapped[str] = mapped_column(String(300), default="")
+
+
+class MemoryFact(TimestampMixin, Base):
+    """Semantic memory: a durable fact learned by an agent or the company."""
+
+    __tablename__ = "memory_facts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    agent_slug: Mapped[str] = mapped_column(String(64), index=True, default="shared")
+    subject: Mapped[str] = mapped_column(String(200), default="")
+    predicate: Mapped[str] = mapped_column(String(120), default="")
+    object: Mapped[str] = mapped_column(Text, default="")
+    confidence: Mapped[float] = mapped_column(Float, default=1.0)
+    importance: Mapped[int] = mapped_column(Integer, default=1)
+    source_episode_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    embedding: Mapped[str] = mapped_column(Text, default="[]")
+    use_count: Mapped[int] = mapped_column(Integer, default=0)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class MemorySkill(TimestampMixin, Base):
+    """Procedural memory: a reusable skill/recipe an agent learned."""
+
+    __tablename__ = "memory_skills"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    agent_slug: Mapped[str] = mapped_column(String(64), index=True)
+    name: Mapped[str] = mapped_column(String(160))
+    description: Mapped[str] = mapped_column(Text, default="")
+    steps: Mapped[str] = mapped_column(Text, default="[]")  # JSON list
+    success_rate: Mapped[float] = mapped_column(Float, default=0.0)
+    use_count: Mapped[int] = mapped_column(Integer, default=0)
+    tags: Mapped[str] = mapped_column(String(300), default="")
+
+
+class Entity(TimestampMixin, Base):
+    """Knowledge-graph node."""
+
+    __tablename__ = "entities"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(60), index=True)  # customer|competitor|product|market|...
+    name: Mapped[str] = mapped_column(String(240), index=True)
+    attributes: Mapped[str] = mapped_column(Text, default="{}")  # JSON
+    agent_slug: Mapped[str] = mapped_column(String(64), default="shared")
+    importance: Mapped[int] = mapped_column(Integer, default=1)
+
+
+class EntityRelation(TimestampMixin, Base):
+    """Knowledge-graph edge."""
+
+    __tablename__ = "entity_relations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    from_id: Mapped[int] = mapped_column(Integer, index=True)
+    to_id: Mapped[int] = mapped_column(Integer, index=True)
+    relation: Mapped[str] = mapped_column(String(120))
+    weight: Mapped[float] = mapped_column(Float, default=1.0)
+    evidence: Mapped[str] = mapped_column(Text, default="")
+
+
+class ToolDefinition(TimestampMixin, Base):
+    """A tool an agent may call."""
+
+    __tablename__ = "tool_definitions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(120), unique=True, index=True)
+    description: Mapped[str] = mapped_column(Text, default="")
+    schema: Mapped[str] = mapped_column(Text, default="{}")  # JSON input schema
+    handler: Mapped[str] = mapped_column(String(240), default="")  # dotted path or builtin key
+    permission: Mapped[str] = mapped_column(String(80), default="")
+    is_builtin: Mapped[bool] = mapped_column(Boolean, default=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    open_source: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class ToolInvocation(Base):
+    """Audit record of one tool call."""
+
+    __tablename__ = "tool_invocations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    tool_name: Mapped[str] = mapped_column(String(120), index=True)
+    agent_slug: Mapped[str] = mapped_column(String(64), index=True)
+    task_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    input: Mapped[str] = mapped_column(Text, default="{}")
+    output: Mapped[str] = mapped_column(Text, default="{}")
+    ok: Mapped[bool] = mapped_column(Boolean, default=True)
+    error: Mapped[str] = mapped_column(Text, default="")
+    latency_ms: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class TraceSpan(Base):
+    """One span in an agent execution trace."""
+
+    __tablename__ = "trace_spans"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    trace_id: Mapped[str] = mapped_column(String(64), index=True)
+    parent_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    name: Mapped[str] = mapped_column(String(160))
+    kind: Mapped[str] = mapped_column(String(32), default="step")  # task|tool|ai|memory|browser
+    agent_slug: Mapped[str] = mapped_column(String(64), default="")
+    task_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    status: Mapped[str] = mapped_column(String(24), default="ok")
+    data: Mapped[str] = mapped_column(Text, default="{}")
+    prompt_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    completion_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    cost_cents: Mapped[int] = mapped_column(Integer, default=0)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ApprovalRequest(TimestampMixin, Base):
+    """Human-in-the-loop approval inbox item."""
+
+    __tablename__ = "approval_requests"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    reference: Mapped[str] = mapped_column(String(40), unique=True, index=True)
+    action: Mapped[str] = mapped_column(String(120))
+    requested_by: Mapped[str] = mapped_column(String(64), default="system")
+    payload: Mapped[str] = mapped_column(Text, default="{}")
+    reason: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(24), default="pending", index=True)  # pending|approved|rejected
+    decided_by: Mapped[str] = mapped_column(String(64), default="")
+    decision_note: Mapped[str] = mapped_column(Text, default="")
+    task_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class SpecialistAgent(TimestampMixin, Base):
+    """A dynamically spawned specialist agent."""
+
+    __tablename__ = "specialist_agents"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    slug: Mapped[str] = mapped_column(String(80), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(160))
+    role: Mapped[str] = mapped_column(String(120), default="specialist")
+    system_prompt: Mapped[str] = mapped_column(Text, default="")
+    tools: Mapped[str] = mapped_column(Text, default="[]")  # JSON list of tool names
+    parent_slug: Mapped[str] = mapped_column(String(64), default="ceo")
+    status: Mapped[str] = mapped_column(String(24), default="active")
+    config: Mapped[str] = mapped_column(Text, default="{}")
+
+
 class SelfDevelopmentRun(Base):
     __tablename__ = "self_development_runs"
 

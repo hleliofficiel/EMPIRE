@@ -45,6 +45,7 @@ def _help(lang: str) -> str:
         "/language CODE /languages\n"
         "/ask QUESTION /selfdev [AGENT] /browser [AGENT] /browse URL\n"
         "/accounts /register URL [AGENT]\n"
+        "/tools /discoveries /capabilities /perf /sandbox /skills\n"
         + i18n.tr(lang, "help.chat")
     )
 
@@ -488,6 +489,69 @@ def handle(
         )
         db.commit()
         return tr("register.queued", id=task.id, agent=agent, url=url)
+    if command == "/tools":
+        from ..services import tool_registry
+
+        tool_registry.ensure_seeded(db, settings)
+        rows = tool_registry.list_tools(db)
+        if not rows:
+            return tr("noTools")
+        lines = [tr("tools.header")]
+        for t in rows[:40]:
+            lines.append(tr("tools.line", name=t.name, status="on" if t.enabled else "off"))
+        return "\n".join(lines)
+    if command == "/discoveries":
+        from ..models import TechCandidate
+        from ..services import opensource_discovery
+
+        rows = db.execute(select(TechCandidate).order_by(TechCandidate.stars.desc()).limit(20)).scalars().all()
+        if not rows:
+            return tr("noDiscoveries")
+        inv = opensource_discovery.inventory(db)
+        lines = [tr("discoveries.header", total=inv["total"])]
+        for c in rows:
+            lines.append(tr("discoveries.line", name=c.name[:40], stars=c.stars, state=c.state))
+        return "\n".join(lines)
+    if command == "/capabilities":
+        from ..services import tech_inventory
+
+        rows = tech_inventory.list_capabilities(db)
+        if not rows:
+            return tr("noCapabilities")
+        lines = [tr("capabilities.header")]
+        for r in rows:
+            lines.append(tr("capabilities.line", capability=r.capability, provider=r.provider, state=r.state))
+        return "\n".join(lines)
+    if command == "/perf":
+        from ..services import observability
+
+        sysm = observability.system_metrics(db, days=30)
+        am = observability.agent_metrics(db, days=30)
+        lines = [tr("perf.header")]
+        lines.append(
+            tr(
+                "perf.system",
+                tasks=sysm["tasks_total"],
+                done=sysm["tasks_done"],
+                failed=sysm["tasks_failed"],
+                ai_cost=_money(sysm["ai_cost_cents"]),
+                success=sysm["success_rate"],
+            )
+        )
+        for a in am[:15]:
+            lines.append(tr("perf.agent", slug=a["slug"], done=a["tasks_completed"], failed=a["tasks_failed"], score=a["performance_score"]))
+        return "\n".join(lines)
+    if command == "/sandbox":
+        from ..services import sandbox_backend
+
+        info = sandbox_backend.describe()
+        return tr("sandbox.header", backend=info["backend"])
+    if command == "/skills":
+        from ..services import skills as skills_service
+
+        skills_service.ensure_seeded(db)
+        total = skills_service.count_skills(db)
+        return tr("skills.header", count=total)
     return _chat(db, argument or text, settings, ai, lang, actor=actor, sender=sender)
 
 

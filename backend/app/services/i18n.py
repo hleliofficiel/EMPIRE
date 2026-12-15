@@ -124,6 +124,20 @@ _EN: dict[str, str] = {
     "register.usage": "Use: /register <url> [agent]",
     "register.allowed": "Agent {agent} cannot register accounts. Use one of: {agents}",
     "register.queued": "Signup task #{id} queued for {agent}: {url}\nThe agent asks for your approval before it registers on a new site.",
+    "tools.header": "TOOLS",
+    "tools.line": "{name}: {status}",
+    "noTools": "No tools registered.",
+    "discoveries.header": "OPEN-SOURCE DISCOVERIES ({total})",
+    "discoveries.line": "{name} *{stars} [{state}]",
+    "noDiscoveries": "No discoveries yet.",
+    "capabilities.header": "CAPABILITY MATRIX",
+    "capabilities.line": "{capability}: {provider} [{state}]",
+    "noCapabilities": "No capabilities recorded.",
+    "perf.header": "PERFORMANCE (30d)",
+    "perf.system": "Tasks: {tasks} (done {done}, failed {failed}) success {success} AI cost {ai_cost}",
+    "perf.agent": "{slug}: done {done}, failed {failed}, score {score}",
+    "sandbox.header": "SANDBOX: {backend}",
+    "skills.header": "SKILLS LIBRARY: {count} skills",
 }
 
 _AR: dict[str, str] = {
@@ -857,6 +871,14 @@ MESSAGES: dict[str, dict[str, str]] = {
     "ru": _RU,
     "es": _ES,
 }
+
+# Backfill any keys missing from non-English catalogs with the English value so
+# every catalog keeps the same key set (and new commands stay available).
+for _code, _catalog in MESSAGES.items():
+    if _code == DEFAULT_LANGUAGE:
+        continue
+    for _key, _value in _EN.items():
+        _catalog.setdefault(_key, _value)
 
 
 def normalize(code: str | None) -> str:

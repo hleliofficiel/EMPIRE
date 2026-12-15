@@ -33,17 +33,17 @@ implementation-and-verification rules: one subsystem at a time, with tests.
 
 ## Subsystems still to build (prioritized)
 
-1. **Software factory agents** (architecture, backend, frontend, QA, DevOps, code review, docs). Reuse OpenHands/Aider/Cline via adapters in the sandbox. State: DISCOVERED.
-2. **Model intelligence department** (model registry, benchmarking, routing by task, cost tracking). State: DISCOVERED.
-3. **MCP gateway** (discover, validate, register, scope tools). State: DISCOVERED.
-4. **Workflow automation** (Activepieces/Temporal/Kestra evaluation). State: DISCOVERED.
-5. **Observability platform** (OpenTelemetry, Langfuse/Phoenix, Prometheus/Grafana). State: DISCOVERED.
+1. **Software factory agents** (architecture, backend, frontend, QA, DevOps, code review, docs). Reuse OpenHands/Aider/Cline via adapters in the sandbox. State: DEPLOYED (software_factory.py + code_agent.py, sandbox evidence).
+2. **Model intelligence department** (model registry, benchmarking, routing by task, cost tracking). State: DEPLOYED (model_intelligence.py).
+3. **MCP gateway** (discover, validate, register, scope tools). State: DEPLOYED (mcp_gateway.py).
+4. **Workflow automation** (Activepieces/Temporal/Kestra evaluation). State: DEPLOYED (workflows.py + temporal_client.py).
+5. **Observability platform** (OpenTelemetry, Langfuse/Phoenix, Prometheus/Grafana). State: DEPLOYED (observability.py + otel_exporter.py + langfuse_client.py).
 6. **Security and sandboxing** (rootless containers, gVisor/Firecracker evaluation, secret rotation). State: DISCOVERED.
 7. **Advanced memory backends** (Qdrant wiring, pgvector, Letta/Mem0 evaluation). State: DISCOVERED.
 8. **Browser/computer-use agents** (Browser Use, Skyvern evaluation). State: DISCOVERED.
 9. **Digital business operations** (CRM, subscriptions, invoicing automation, conversion tracking). State: PARTIAL.
 10. **Infrastructure management** (monitoring, auto-restart, backup testing, capacity forecasting). State: PARTIAL.
-11. **Telegram full control** (tool inventory, open-source discoveries, deployments, perf evals). State: PARTIAL.
+11. **Telegram full control** (tool inventory, open-source discoveries, deployments, perf evals). State: DEPLOYED. Commands: /tools, /discoveries, /capabilities, /perf, /sandbox, /skills.
 12. **Self-engineering cycle** (OBSERVE→...→LEARN with rollback). State: PARTIAL (self_development + reflection exist; full cycle pending).
 
 ## Integration rules

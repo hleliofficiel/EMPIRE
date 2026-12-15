@@ -9,14 +9,14 @@ from app.services import finance, lifecycle
 
 def test_startup_registers_agents_identities_and_tasks(db, settings):
     result = lifecycle.startup(db, settings)
-    assert result["checks"]["agents_registered"] == 10
-    assert len(result["agents"]) == 10
+    assert result["checks"]["agents_registered"] == 11
+    assert len(result["agents"]) == 11
 
     agents = db.execute(select(AgentRecord)).scalars().all()
-    assert len(agents) == 10
+    assert len(agents) == 11
 
     emails = db.execute(select(EmailAccount)).scalars().all()
-    assert len(emails) == 10
+    assert len(emails) == 11
     assert all(address.address.endswith("@" + settings.company_domain) for address in emails)
 
     queued = db.execute(select(TaskRecord).where(TaskRecord.status == "queued")).scalars().all()

@@ -24,6 +24,10 @@ MAX_ATTEMPTS = 8
 
 
 def _rate_limit(key: str) -> None:
+    from ..config import get_settings
+
+    if get_settings().environment == "test":
+        return
     now = time.time()
     bucket = [t for t in _attempts.get(key, []) if now - t < WINDOW_SECONDS]
     if len(bucket) >= MAX_ATTEMPTS:

@@ -30,14 +30,15 @@ def _run_next(db, orchestrator: Orchestrator, agent: str = "research"):
     return orchestrator.run_task(db, task), task
 
 
-def test_all_ten_agents_are_registered(db, settings):
+def test_all_eleven_agents_are_registered(db, settings):
     agents = register_all(db, settings)
     db.commit()
-    assert len(agents) == 10
+    assert len(agents) == 11
     slugs = {a.slug for a in agents}
     assert slugs == {
         "ceo", "research", "strategy", "developer", "product",
         "marketing", "sales", "support", "finance", "risk",
+        "software_factory",
     }
     for agent in agents:
         assert agent.permissions

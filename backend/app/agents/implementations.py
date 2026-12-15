@@ -161,7 +161,7 @@ class CEOAgent(BaseAgent):
     title = "Chief Executive Officer"
     mission = "Run the daily operating cycle, set priorities and keep the organization coherent."
     permissions = ["plan", "delegate", "read_all", "notify_owner", "manage_agents", "browse"]
-    skills = ["planning", "delegation", "performance review", "self-development"]
+    skills = ["planning", "delegation", "performance review", "self-development", "prioritization", "stakeholder updates", "risk triage", "capacity planning", "decision logging", "cross-agent coordination", "escalation handling", "strategy review"]
     tools = ["task queue", "notifications", "agent registry", "private browser"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:
@@ -324,7 +324,7 @@ class MarketResearchAgent(BaseAgent):
     title = "Head of Market Research"
     mission = "Find evidence-backed market opportunities from public sources."
     permissions = ["research", "write_knowledge", "notify_owner", "browse", "register_account"]
-    skills = ["web research", "market mapping", "competitor analysis", "self-development"]
+    skills = ["web research", "market mapping", "competitor analysis", "self-development", "source validation", "demand scoring", "niche discovery", "trend tracking", "interview synthesis", "survey design", "evidence logging", "market sizing"]
     tools = ["search APIs", "safe page fetch", "knowledge base", "private browser", "site registration"]
 
     DEFAULT_QUERIES = [
@@ -480,7 +480,7 @@ class BusinessStrategyAgent(BaseAgent):
     title = "Head of Strategy"
     mission = "Compare opportunities with explicit economics and choose what to build or stop."
     permissions = ["plan", "delegate", "create_project", "read_finance", "notify_owner", "browse"]
-    skills = ["business modelling", "risk analysis", "portfolio decisions", "self-development"]
+    skills = ["business modelling", "risk analysis", "portfolio decisions", "self-development", "scenario planning", "unit economics", "go-to-market review", "pricing strategy", "competitive positioning", "experiment design", "KPI definition", "roadmap alignment"]
     tools = ["scoring model", "budget state", "portfolio", "private browser"]
 
     MIN_SCORE = 0.12
@@ -600,7 +600,7 @@ class DeveloperAgent(BaseAgent):
     title = "Lead Developer"
     mission = "Build and test product sites inside the sandbox."
     permissions = ["build", "run_sandbox", "read_project", "delegate", "browse", "register_account"]
-    skills = ["web development", "testing", "file generation", "self-development"]
+    skills = ["web development", "testing", "file generation", "self-development", "debugging", "refactoring", "code review", "CI automation", "performance tuning", "accessibility checks", "security hardening", "documentation"]
     tools = ["sandboxed python runner", "static site builder", "private browser", "site registration"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:
@@ -691,7 +691,7 @@ class ProductAgent(BaseAgent):
     title = "Head of Product"
     mission = "Turn selected opportunities into clear, sellable digital products."
     permissions = ["create_product", "read_project", "delegate", "read_research", "browse"]
-    skills = ["product design", "pricing", "UX review", "self-development"]
+    skills = ["product design", "pricing", "UX review", "self-development", "user research", "wireframing", "prototyping", "feature prioritization", "usability testing", "roadmap planning", "feedback analysis", "value proposition"]
     tools = ["knowledge base", "project data", "private browser"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:
@@ -756,7 +756,7 @@ class MarketingAgent(BaseAgent):
     title = "Head of Marketing"
     mission = "Prepare honest launch content and measure what attracts customers."
     permissions = ["marketing", "read_product", "write_knowledge", "delegate", "browse", "register_account"]
-    skills = ["positioning", "copywriting", "SEO basics", "self-development"]
+    skills = ["positioning", "copywriting", "SEO basics", "self-development", "campaign planning", "content strategy", "email marketing", "social media", "analytics review", "brand voice", "landing page optimization", "conversion tracking"]
     tools = ["knowledge base", "AI provider", "private browser", "site registration"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:
@@ -826,7 +826,7 @@ class SalesAgent(BaseAgent):
     title = "Head of Sales"
     mission = "Turn interest into orders and follow up until payment is confirmed."
     permissions = ["sales", "read_customers", "create_order", "notify_owner", "browse", "register_account"]
-    skills = ["quoting", "follow-up", "order tracking", "self-development"]
+    skills = ["quoting", "follow-up", "order tracking", "self-development", "lead qualification", "pipeline management", "objection handling", "closing techniques", "CRM hygiene", "proposal writing", "contract review", "revenue forecasting"]
     tools = ["orders", "customers", "payment status", "private browser", "site registration"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:
@@ -897,7 +897,7 @@ class CustomerSupportAgent(BaseAgent):
     title = "Head of Customer Support"
     mission = "Answer customer questions from verified knowledge; escalate the rest."
     permissions = ["support", "read_knowledge", "read_orders", "delegate", "browse"]
-    skills = ["troubleshooting", "tone", "escalation", "self-development"]
+    skills = ["troubleshooting", "tone", "escalation", "self-development", "ticket triage", "knowledge base writing", "SLA monitoring", "customer empathy", "root cause analysis", "feedback routing", "satisfaction tracking", "incident communication"]
     tools = ["knowledge base", "orders", "AI provider", "private browser"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:
@@ -984,7 +984,7 @@ class FinanceAgent(BaseAgent):
     title = "Head of Finance"
     mission = "Track revenue, costs, budget and profit; propose allocation inside owner policy."
     permissions = ["read_finance", "record_expense", "propose_policy", "notify_owner", "read_ai_usage", "browse"]
-    skills = ["bookkeeping", "budgeting", "reconciliation", "self-development"]
+    skills = ["bookkeeping", "budgeting", "reconciliation", "self-development", "cash flow forecasting", "expense auditing", "tax preparation", "financial reporting", "cost optimization", "profit analysis", "invoice management", "compliance review"]
     tools = ["ledger", "AI cost tracking", "payment records", "private browser"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:
@@ -1077,7 +1077,7 @@ class RiskComplianceAgent(BaseAgent):
     title = "Head of Risk and Compliance"
     mission = "Protect the owner's assets, permissions and audit trail."
     permissions = ["read_all", "audit", "pause_agent", "notify_owner", "browse"]
-    skills = ["control review", "fraud checks", "policy checks", "self-development"]
+    skills = ["control review", "fraud checks", "policy checks", "self-development", "audit planning", "access control", "incident response", "compliance monitoring", "risk assessment", "data protection", "vendor review", "security awareness"]
     tools = ["audit chain verifier", "permission matrix", "incidents", "private browser"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:

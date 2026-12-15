@@ -26,7 +26,7 @@ from ..models import (
     ToolInvocation,
     TraceSpan,
 )
-from ..services import approvals, knowledge_graph, memory_cortex, tool_registry, tracing, agent_factory
+from ..services import approvals, knowledge_graph, memory_cortex, tool_registry, tracing, agent_factory, skills as skills_service
 
 router = APIRouter(prefix="/api", tags=["cognitive"], dependencies=[Depends(require_owner)])
 
@@ -89,6 +89,29 @@ def memory_learn_skill(body: dict = Body(...), db: Session = Depends(get_db)):
 def memory_skills(agent: str, q: str = "", db: Session = Depends(get_db)):
     rows = memory_cortex.find_skills(db, agent_slug=agent, query=q, limit=20)
     return [{"id": r.id, "name": r.name, "description": r.description, "success_rate": r.success_rate, "use_count": r.use_count, "steps": json.loads(r.steps or "[]")} for r in rows]
+
+
+# ---------------- skills library ---------------- #
+@router.get("/skills")
+def skills_list(agent: str | None = None, q: str = "", limit: int = 200, db: Session = Depends(get_db)):
+    skills_service.ensure_seeded(db)
+    db.commit()
+    rows = skills_service.list_skills(db, agent_slug=agent, query=q, limit=min(limit, 500))
+    return [{"id": r.id, "name": r.name, "description": r.description, "success_rate": r.success_rate, "use_count": r.use_count, "steps": json.loads(r.steps or "[]"), "tags": r.tags} for r in rows]
+
+
+@router.post("/skills/seed")
+def skills_seed(body: dict = Body(default={}), db: Session = Depends(get_db)):
+    added = skills_service.ensure_seeded(db, agent_slug=str(body.get("agent", "shared")))
+    db.commit()
+    return {"added": added, "total": skills_service.count_skills(db, agent_slug=str(body.get("agent", "shared")))}
+
+
+@router.get("/skills/count")
+def skills_count(agent: str | None = None, db: Session = Depends(get_db)):
+    skills_service.ensure_seeded(db)
+    db.commit()
+    return {"count": skills_service.count_skills(db, agent_slug=agent)}
 
 
 # ---------------- knowledge graph ---------------- #

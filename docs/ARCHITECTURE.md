@@ -25,7 +25,7 @@ RESEARCH -> ANALYZE -> SELECT -> BUILD -> TEST -> MARKET -> SELL -> MEASURE -> I
 - **Analyze/Select**: deterministic score from demand, competition, legal risk, complexity and margin. Rejections keep a reason.
 - **Build/Test**: the developer agent writes a static site and a test into the sandbox, then runs the test before marking the product ready.
 - **Market/Sell**: campaign plan from product facts; orders and quotes in the portal; payment links through the provider.
-- **Measure/Improve**: project revenue compared with targets; repeated failures become improvement proposals.
+- **Measure/Improve**: project revenue compared with targets; repeated failures become improvement proposals; each agent runs a weekly self-development review.
 
 The lifecycle runs on a schedule. Work is idempotent per day, week and month
 (Setting keys), so a restart does not duplicate loops.
@@ -92,6 +92,14 @@ hash = sha256(prev_hash + canonical_json(entry))
 route for audit rows. A changed row breaks verification, which the risk agent
 reports as a critical incident.
 
+## Extended capabilities
+
+- `services/owner_qa.py`: answers owner questions on Telegram and the API. With an AI key the CEO gets a live company snapshot; without a key a deterministic router replies from the database.
+- `services/self_development.py`: per-agent review of completed and failed tasks, lessons in memory, knowledge entries, improvement proposals and `self_development_runs` records. Safe settings only; money and security stay blocked.
+- `services/browser.py`: one Chromium profile per agent under `DATA_DIR/browser/<agent>` (Playwright engine) with a safe HTTP fallback. Public URLs only, audited actions, screenshots, owner-approved website signup.
+- `services/secrets_vault.py`: Fernet encryption for generated account passwords, key derived from `SECRET_KEY`.
+- Shared task kinds intercepted by `BaseAgent.execute`: `self_develop`, `browse_site`, `register_account`.
+
 ## Memory
 
 - `agent_memory`: per-agent key/value with scopes `short_term`, `long_term`, `project`, `customer`.
@@ -106,7 +114,8 @@ reports as a critical incident.
 `owner_requests`, `service_requirements`, `profit_policies`, `allocations`,
 `withdrawals`, `audit_log`, `settings`, `improvements`, `email_accounts`,
 `email_messages`, `support_tickets`, `lifecycle_runs`, `notifications`,
-`incidents`, `webhook_events`.
+`incidents`, `webhook_events`, `browser_profiles`, `browser_activity`,
+`web_accounts`, `self_development_runs`.
 
 ## Isolation
 
@@ -115,6 +124,9 @@ reports as a critical incident.
   scrubbed environment and no proxy access.
 - Container networks keep PostgreSQL, Redis and Qdrant off the public internet.
 - Only Nginx exposes ports 80 and 443.
+- Agent browsers accept public `http(s)` URLs only and block private and
+  loopback addresses. Each agent has its own browser profile directory.
+  Account passwords are encrypted at rest and never returned by the API.
 
 ## Failure handling
 

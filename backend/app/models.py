@@ -442,3 +442,55 @@ class WebhookEvent(Base):
     payload: Mapped[str] = mapped_column(Text, default="{}")
     processed: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class BrowserProfile(TimestampMixin, Base):
+    __tablename__ = "browser_profiles"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    agent_slug: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    status: Mapped[str] = mapped_column(String(24), default="ready")
+    engine: Mapped[str] = mapped_column(String(32), default="http")
+    last_url: Mapped[str] = mapped_column(String(600), default="")
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class BrowserActivity(Base):
+    __tablename__ = "browser_activity"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    agent_slug: Mapped[str] = mapped_column(String(64), index=True)
+    action: Mapped[str] = mapped_column(String(32), default="read")
+    url: Mapped[str] = mapped_column(String(600), default="")
+    status: Mapped[str] = mapped_column(String(24), default="ok")
+    detail: Mapped[str] = mapped_column(Text, default="")
+    screenshot_path: Mapped[str] = mapped_column(String(600), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class WebAccount(TimestampMixin, Base):
+    __tablename__ = "web_accounts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    agent_slug: Mapped[str] = mapped_column(String(64), index=True)
+    site: Mapped[str] = mapped_column(String(200), index=True)
+    url: Mapped[str] = mapped_column(String(600), default="")
+    username: Mapped[str] = mapped_column(String(200), default="")
+    email: Mapped[str] = mapped_column(String(240), default="")
+    purpose: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(32), default="awaiting_owner")
+    owner_request_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    password_secret: Mapped[str] = mapped_column(Text, default="")
+
+
+class SelfDevelopmentRun(Base):
+    __tablename__ = "self_development_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    agent_slug: Mapped[str] = mapped_column(String(64), index=True)
+    tasks_reviewed: Mapped[int] = mapped_column(Integer, default=0)
+    tasks_failed: Mapped[int] = mapped_column(Integer, default=0)
+    findings: Mapped[str] = mapped_column(Text, default="")
+    lessons: Mapped[str] = mapped_column(Text, default="")
+    improvement_ids: Mapped[str] = mapped_column(Text, default="[]")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

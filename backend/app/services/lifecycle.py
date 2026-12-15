@@ -56,6 +56,9 @@ def startup(db: Session, settings: Settings | None = None, sender: Sender | None
     coverage = acquisition.coverage(db, settings)
     checks["services"] = coverage
     checks["ai_enabled"] = settings.ai_enabled
+    from . import browser as browser_service
+
+    checks["browser"] = browser_service.engine_status(settings)["engine"]
     checks["database_url_kind"] = settings.database_url.split(":")[0]
     checks["owner_telegram_configured"] = bool(settings.owner_telegram_id and settings.telegram_bot_token)
 
@@ -189,6 +192,18 @@ def run_weekly(db: Session, settings: Settings | None = None, sender: Sender | N
     tasks.enqueue(db, title="Weekly business review", assigned_to="ceo", kind="weekly_review", created_by="scheduler", priority=2, dedupe_key=_period_key("weekly"))
     tasks.enqueue(db, title="Weekly improvement cycle", assigned_to="ceo", kind="improvement_cycle", created_by="scheduler", priority=4, dedupe_key="ceo:improvements")
     tasks.enqueue(db, title="Weekly opportunity discovery", assigned_to="research", kind="discover_opportunities", created_by="scheduler", priority=4, dedupe_key=f"discovery:{_period_key('weekly')}")
+    from ..agents.registry import AGENTS_BY_SLUG
+
+    for slug in sorted(AGENTS_BY_SLUG):
+        tasks.enqueue(
+            db,
+            title=f"Weekly self-development for {slug}",
+            assigned_to=slug,
+            kind="self_develop",
+            created_by="scheduler",
+            priority=6,
+            dedupe_key=f"selfdev:{slug}:{_period_key('weekly')}",
+        )
     db.commit()
     orch = orchestrator or get_orchestrator(settings)
     results = orch.process_queue(db, limit=settings.max_tasks_per_cycle)

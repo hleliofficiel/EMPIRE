@@ -58,7 +58,7 @@ class Orchestrator:
             tasks.fail(db, task, f"unknown agent '{task.assigned_to}'", self.settings, actor="orchestrator")
             return {"ok": False, "error": "unknown agent"}
         try:
-            result = agent.handle(db, task) or {}
+            result = agent.execute(db, task) or {}
             if isinstance(result, dict) and result.get("blocked"):
                 task.status = "blocked"
                 task.error = str(result.get("reason", "blocked"))[:1000]

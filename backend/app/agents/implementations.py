@@ -160,9 +160,9 @@ class CEOAgent(BaseAgent):
     name = "CEO Agent"
     title = "Chief Executive Officer"
     mission = "Run the daily operating cycle, set priorities and keep the organization coherent."
-    permissions = ["plan", "delegate", "read_all", "notify_owner", "manage_agents"]
-    skills = ["planning", "delegation", "performance review"]
-    tools = ["task queue", "notifications", "agent registry"]
+    permissions = ["plan", "delegate", "read_all", "notify_owner", "manage_agents", "browse"]
+    skills = ["planning", "delegation", "performance review", "self-development"]
+    tools = ["task queue", "notifications", "agent registry", "private browser"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:
         self.require("plan")
@@ -323,9 +323,9 @@ class MarketResearchAgent(BaseAgent):
     name = "Market Research Agent"
     title = "Head of Market Research"
     mission = "Find evidence-backed market opportunities from public sources."
-    permissions = ["research", "write_knowledge", "notify_owner"]
-    skills = ["web research", "market mapping", "competitor analysis"]
-    tools = ["search APIs", "safe page fetch", "knowledge base"]
+    permissions = ["research", "write_knowledge", "notify_owner", "browse", "register_account"]
+    skills = ["web research", "market mapping", "competitor analysis", "self-development"]
+    tools = ["search APIs", "safe page fetch", "knowledge base", "private browser", "site registration"]
 
     DEFAULT_QUERIES = [
         "underserved business software needs small companies 2026",
@@ -479,9 +479,9 @@ class BusinessStrategyAgent(BaseAgent):
     name = "Business Strategy Agent"
     title = "Head of Strategy"
     mission = "Compare opportunities with explicit economics and choose what to build or stop."
-    permissions = ["plan", "delegate", "create_project", "read_finance", "notify_owner"]
-    skills = ["business modelling", "risk analysis", "portfolio decisions"]
-    tools = ["scoring model", "budget state", "portfolio"]
+    permissions = ["plan", "delegate", "create_project", "read_finance", "notify_owner", "browse"]
+    skills = ["business modelling", "risk analysis", "portfolio decisions", "self-development"]
+    tools = ["scoring model", "budget state", "portfolio", "private browser"]
 
     MIN_SCORE = 0.12
 
@@ -599,9 +599,9 @@ class DeveloperAgent(BaseAgent):
     name = "Developer Agent"
     title = "Lead Developer"
     mission = "Build and test product sites inside the sandbox."
-    permissions = ["build", "run_sandbox", "read_project", "delegate"]
-    skills = ["web development", "testing", "file generation"]
-    tools = ["sandboxed python runner", "static site builder"]
+    permissions = ["build", "run_sandbox", "read_project", "delegate", "browse", "register_account"]
+    skills = ["web development", "testing", "file generation", "self-development"]
+    tools = ["sandboxed python runner", "static site builder", "private browser", "site registration"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:
         self.require("run_sandbox")
@@ -690,9 +690,9 @@ class ProductAgent(BaseAgent):
     name = "Product Agent"
     title = "Head of Product"
     mission = "Turn selected opportunities into clear, sellable digital products."
-    permissions = ["create_product", "read_project", "delegate", "read_research"]
-    skills = ["product design", "pricing", "UX review"]
-    tools = ["knowledge base", "project data"]
+    permissions = ["create_product", "read_project", "delegate", "read_research", "browse"]
+    skills = ["product design", "pricing", "UX review", "self-development"]
+    tools = ["knowledge base", "project data", "private browser"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:
         self.require("create_product")
@@ -755,9 +755,9 @@ class MarketingAgent(BaseAgent):
     name = "Marketing Agent"
     title = "Head of Marketing"
     mission = "Prepare honest launch content and measure what attracts customers."
-    permissions = ["marketing", "read_product", "write_knowledge", "delegate"]
-    skills = ["positioning", "copywriting", "SEO basics"]
-    tools = ["knowledge base", "AI provider"]
+    permissions = ["marketing", "read_product", "write_knowledge", "delegate", "browse", "register_account"]
+    skills = ["positioning", "copywriting", "SEO basics", "self-development"]
+    tools = ["knowledge base", "AI provider", "private browser", "site registration"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:
         self.require("marketing")
@@ -825,9 +825,9 @@ class SalesAgent(BaseAgent):
     name = "Sales Agent"
     title = "Head of Sales"
     mission = "Turn interest into orders and follow up until payment is confirmed."
-    permissions = ["sales", "read_customers", "create_order", "notify_owner"]
-    skills = ["quoting", "follow-up", "order tracking"]
-    tools = ["orders", "customers", "payment status"]
+    permissions = ["sales", "read_customers", "create_order", "notify_owner", "browse", "register_account"]
+    skills = ["quoting", "follow-up", "order tracking", "self-development"]
+    tools = ["orders", "customers", "payment status", "private browser", "site registration"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:
         self.require("sales")
@@ -896,9 +896,9 @@ class CustomerSupportAgent(BaseAgent):
     name = "Customer Support Agent"
     title = "Head of Customer Support"
     mission = "Answer customer questions from verified knowledge; escalate the rest."
-    permissions = ["support", "read_knowledge", "read_orders", "delegate"]
-    skills = ["troubleshooting", "tone", "escalation"]
-    tools = ["knowledge base", "orders", "AI provider"]
+    permissions = ["support", "read_knowledge", "read_orders", "delegate", "browse"]
+    skills = ["troubleshooting", "tone", "escalation", "self-development"]
+    tools = ["knowledge base", "orders", "AI provider", "private browser"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:
         self.require("support")
@@ -983,9 +983,9 @@ class FinanceAgent(BaseAgent):
     name = "Finance Agent"
     title = "Head of Finance"
     mission = "Track revenue, costs, budget and profit; propose allocation inside owner policy."
-    permissions = ["read_finance", "record_expense", "propose_policy", "notify_owner", "read_ai_usage"]
-    skills = ["bookkeeping", "budgeting", "reconciliation"]
-    tools = ["ledger", "AI cost tracking", "payment records"]
+    permissions = ["read_finance", "record_expense", "propose_policy", "notify_owner", "read_ai_usage", "browse"]
+    skills = ["bookkeeping", "budgeting", "reconciliation", "self-development"]
+    tools = ["ledger", "AI cost tracking", "payment records", "private browser"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:
         self.require("read_finance")
@@ -1076,9 +1076,9 @@ class RiskComplianceAgent(BaseAgent):
     name = "Risk & Compliance Agent"
     title = "Head of Risk and Compliance"
     mission = "Protect the owner's assets, permissions and audit trail."
-    permissions = ["read_all", "audit", "pause_agent", "notify_owner"]
-    skills = ["control review", "fraud checks", "policy checks"]
-    tools = ["audit chain verifier", "permission matrix", "incidents"]
+    permissions = ["read_all", "audit", "pause_agent", "notify_owner", "browse"]
+    skills = ["control review", "fraud checks", "policy checks", "self-development"]
+    tools = ["audit chain verifier", "permission matrix", "incidents", "private browser"]
 
     def handle(self, db: Session, task: TaskRecord) -> dict:
         self.require("audit")

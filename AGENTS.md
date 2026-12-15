@@ -17,6 +17,8 @@ These rules apply to every change in this repository.
   `/language <code>` and stored in the settings table as `owner_language`.
   English is the default when nothing is set.
 - New keys must be added to every locale file at the same time.
+- Documentation is in English only. Update the existing page for a topic
+  instead of copying the same text into another page.
 
 ## Commits
 
@@ -28,6 +30,9 @@ These rules apply to every change in this repository.
 - Never put API keys or passwords in code, commits or docs. Use environment variables.
 - Never let agents change the reserve floor, spend limit, profit policy or owner privileges.
 - Do not invent market data. Missing providers create owner requests.
+- Agent website signup needs owner approval unless the domain is in
+  `BROWSER_ALLOWED_DOMAINS`. Never enter payment data. Never log, audit or
+  return account passwords; store them with `services/secrets_vault.py`.
 
 ## Checks
 

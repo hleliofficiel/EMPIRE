@@ -9,7 +9,7 @@ Backend test command and result:
 ```bash
 cd backend
 .venv/bin/python -m pytest -q
-# 50 passed
+# 61 passed
 ```
 
 Frontend check:
@@ -89,7 +89,7 @@ npm run build
 | All required commands | `services/commands.py` | `/status`, `/budget` via API and bot |
 | Owner id check | `api/telegram.py`, `bots/telegram_bot.py` | `test_telegram_webhook_checks_owner` |
 | Webhook secret | `expected_secret` | bad secret returns 401 |
-| Natural language | CEO chat path | falls back to data pointers without AI |
+| Natural language | `services/owner_qa.py` (`/ask` and free text) | answers from live data with or without AI |
 | Notifications | `services/notifications.py` | queued and delivered by worker |
 
 ## Phase 7 — Customers and payments
@@ -128,6 +128,10 @@ npm run build
 | Long-term memory | memory and knowledge tables | persistence test |
 | Autonomous governance | owner-only finance and security | finance tests |
 | Emergency pause | `/pause`, `/shutdown`, API | pause test |
+| Per-agent self-development | `services/self_development.py` | `test_self_development_reviews_failures...` |
+| Private browser per agent | `services/browser.py` | `test_browser_profiles_are_private...` |
+| Owner-approved website signup | `services/browser.py`, `secrets_vault.py` | `test_signup_waits_for_owner...` |
+| Owner Q&A | `services/owner_qa.py`, `/ask`, `/api/qa` | `test_owner_qa_answers_from_live_data...` |
 
 ## Not yet verified
 
@@ -136,6 +140,9 @@ npm run build
   and signature tests, not live requests.
 - Docker image build and `docker compose up` on a real VPS.
 - The Telegram bot against the real Bot API.
+- A real Playwright Chromium run against a live signup page. Browser tests use
+  a fake engine for the signup flow; URL guards, encryption and task flow are
+  covered.
 - Payments end to end with provider test cards.
 - Grafana rendering inside a running stack.
 

@@ -23,9 +23,10 @@ from ..models import (
     Payment,
     ServiceRequirement,
     TaskRecord,
+    WebAccount,
     Withdrawal,
 )
-from . import acquisition, audit, finance, i18n, notifications, owner_requests, portfolio, tasks
+from . import acquisition, audit, finance, i18n, notifications, owner_qa, owner_requests, portfolio, tasks
 from .ai_providers import ProviderManager, get_manager
 from .lifecycle import company_status
 from .notifications import Sender
@@ -42,6 +43,8 @@ def _help(lang: str) -> str:
         "/policy_approve ID /project_approve ID /project_stop ID\n"
         "/withdraw AMOUNT /confirm_withdrawal ID\n"
         "/language CODE /languages\n"
+        "/ask QUESTION /selfdev [AGENT] /browser [AGENT] /browse URL\n"
+        "/accounts /register URL [AGENT]\n"
         + i18n.tr(lang, "help.chat")
     )
 
@@ -389,7 +392,103 @@ def handle(
         return tr("improvements.header") + "\n" + "\n".join(
             f"#{i.id} [{i.status}] {i.title[:80]}" for i in rows
         )
-    return _chat(db, argument or text, settings, ai, lang)
+    if command == "/ask":
+        if not argument:
+            return tr("ask.usage")
+        return owner_qa.answer(db, argument, settings=settings, ai=ai, lang=lang, actor=actor, sender=sender)
+    if command == "/selfdev":
+        from ..agents.registry import AGENTS_BY_SLUG
+
+        slugs = [argument] if argument else sorted(AGENTS_BY_SLUG)
+        if any(slug not in AGENTS_BY_SLUG for slug in slugs):
+            return tr("selfdev.unknown", slug=argument)
+        for slug in slugs:
+            tasks.enqueue(
+                db,
+                title=f"Self-development review for {slug}",
+                assigned_to=slug,
+                kind="self_develop",
+                created_by=actor,
+                priority=4,
+                dedupe_key=f"selfdev:{slug}:manual",
+            )
+        db.commit()
+        return tr("selfdev.queued", count=len(slugs), agents=", ".join(slugs))
+    if command == "/browser":
+        from ..services import browser as browser_service
+
+        status = browser_service.engine_status(settings)
+        engine_text = tr("browser.playwright") if status["can_register"] else tr("browser.httpOnly")
+        domains = ", ".join(browser_service.allowed_domains(settings)) or tr("qa.none")
+        lines = [tr("browser.header", engine=engine_text, domains=domains)]
+        summary = browser_service.profile_summary(db, argument or None)
+        if not summary:
+            lines.append(tr("browser.none"))
+        for item in summary:
+            state = tr("browser.ready") if item["status"] == "ready" else item["status"]
+            lines.append(
+                tr(
+                    "browser.line",
+                    slug=item["agent"],
+                    status=state,
+                    last=item["last_action"] or tr("browser.lastNone"),
+                )
+            )
+        return "\n".join(lines)
+    if command == "/browse":
+        if not argument:
+            return tr("browse.usage")
+        task = tasks.enqueue(
+            db,
+            title=f"Browse: {argument[:120]}",
+            assigned_to="research",
+            kind="browse_site",
+            payload={"url": argument},
+            created_by=actor,
+            priority=1,
+        )
+        db.commit()
+        return tr("browse.queued", id=task.id, url=argument)
+    if command == "/accounts":
+        rows = db.execute(select(WebAccount).order_by(WebAccount.id.desc()).limit(20)).scalars().all()
+        if not rows:
+            return tr("noAccounts")
+        return tr("accounts.header") + "\n" + "\n".join(
+            tr(
+                "accounts.line",
+                id=a.id,
+                agent=a.agent_slug,
+                site=a.site,
+                status=a.status,
+                username=a.username or "-",
+            )
+            for a in rows
+        )
+    if command == "/register":
+        if not argument:
+            return tr("register.usage")
+        parts = argument.split()
+        url = parts[0]
+        agent = parts[1] if len(parts) > 1 else "research"
+        from ..agents.registry import AGENTS_BY_SLUG
+
+        allowed = sorted(slug for slug, cls in AGENTS_BY_SLUG.items() if "register_account" in cls.permissions)
+        if agent not in allowed:
+            return tr("register.allowed", agent=agent, agents=", ".join(allowed))
+        if "://" not in url:
+            url = "https://" + url
+        task = tasks.enqueue(
+            db,
+            title=f"Register on {url[:100]}",
+            assigned_to=agent,
+            kind="register_account",
+            payload={"url": url, "purpose": "owner requested signup"},
+            created_by=actor,
+            priority=1,
+        )
+        db.commit()
+        return tr("register.queued", id=task.id, agent=agent, url=url)
+    return _chat(db, argument or text, settings, ai, lang, actor=actor, sender=sender)
 
 
 def _report(db: Session, settings: Settings, lang: str = i18n.DEFAULT_LANGUAGE) -> str:
@@ -424,36 +523,8 @@ def _chat(
     settings: Settings,
     ai: ProviderManager | None,
     lang: str = i18n.DEFAULT_LANGUAGE,
+    *,
+    actor: str = "owner",
+    sender: Sender | None = None,
 ) -> str:
-    manager = ai or get_manager(settings)
-    state = finance.money_state(db, settings)
-    context = (
-        f"Company: {settings.company_name}. Available cash {state.available_cash_cents/100:.2f} "
-        f"{state.currency}. Revenue {state.gross_revenue_cents/100:.2f}. "
-        f"Net profit {state.net_profit_cents/100:.2f}. "
-        f"Autonomous mode {'paused' if _paused(db) else 'running'}."
-    )
-    result = manager.complete(
-        db,
-        agent_slug="ceo",
-        task_kind="owner_chat",
-        messages=[
-            {
-                "role": "system",
-                "content": (
-                    "You are the CEO agent of an autonomous digital business. Reply to the owner in the "
-                    "language they used. The owner's chosen language is "
-                    f"{i18n.language_name(lang)} ({lang}). Be brief and factual. Use only the context given. "
-                    "Never claim a payment is confirmed unless the ledger says so. Never reveal secrets. "
-                    "If a request needs money movement, identity checks or contracts, say the owner must act "
-                    "in the dashboard or bank. Context: " + context
-                ),
-            },
-            {"role": "user", "content": message},
-        ],
-        max_tokens=500,
-    )
-    if not result.ok:
-        return i18n.tr(lang, "chat.unavailable", error=result.error)
-    db.commit()
-    return result.text.strip()[:3800]
+    return owner_qa.answer(db, message, settings=settings, ai=ai, lang=lang, actor=actor, sender=sender)

@@ -48,7 +48,8 @@ def build_application(settings: Settings | None = None) -> Application:
                                             "tasks", "logs", "report", "pause", "resume", "shutdown",
                                             "withdrawals", "withdraw", "confirm_withdrawal", "services",
                                             "owner_requests", "owner_approve", "owner_reject", "policy_approve",
-                                            "project_approve", "project_stop", "improvements"], _dispatch))
+                                            "project_approve", "project_stop", "improvements", "ask",
+                                            "selfdev", "browser", "browse", "accounts", "register"], _dispatch))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, _dispatch))
     return application
 

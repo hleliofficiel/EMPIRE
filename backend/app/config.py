@@ -95,6 +95,15 @@ class Settings(BaseSettings):
     sandbox_root: str = "./data/sandbox"
     sandbox_allow_network: bool = False
 
+    # --- private browser per agent ---
+    browser_enabled: bool = True
+    browser_headless: bool = True
+    browser_timeout_seconds: int = 30
+    # Comma-separated domains approved for agent signup. Empty means every new
+    # site needs owner approval through an owner request.
+    browser_allowed_domains: str = ""
+    browser_user_agent: str = "Mozilla/5.0 (compatible; AutonomousAIEmpireBot/2.0)"
+
     @property
     def data_path(self) -> Path:
         path = Path(self.data_dir)

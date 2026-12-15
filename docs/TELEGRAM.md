@@ -72,6 +72,12 @@ messages from any user other than the owner.
 | `/project_approve <id>` | Approve a project budget |
 | `/project_stop <id>` | Stop a project |
 | `/improvements` | Self-improvement proposals |
+| `/ask <question>` | Ask the agent team (money, agents, projects, tasks, requests, accounts, self-development) |
+| `/selfdev [agent]` | Queue a self-development review for one agent or all agents |
+| `/browser [agent]` | Private browser engine status and profiles |
+| `/browse <url>` | Queue a browse task for the research agent |
+| `/accounts` | Website accounts the agents created (no passwords) |
+| `/register <url> [agent]` | Queue a website signup; the agent asks for approval first |
 | `/language <code>` | Set the bot language: `en`, `ar`, `fr`, `de`, `tr`, `zh`, `ru`, `es` |
 | `/languages` | List supported languages |
 
@@ -83,8 +89,10 @@ saved in the settings table as `owner_language` and applies to every command
 reply and pause/resume notification. The CEO agent answers free text in the
 language the owner uses.
 
-Any other text is a conversation with the CEO agent. Arabic and English are
-supported. Without an AI key the bot says so and points to the data commands.
+Any other text is a question for the CEO agent, same as `/ask <question>`.
+With an AI key the CEO answers from a live snapshot of company data. Without
+an AI key the bot still answers with real numbers from the database by picking
+the right topic. See [CAPABILITIES.md](CAPABILITIES.md).
 
 ## 5. Notifications the system sends by itself
 

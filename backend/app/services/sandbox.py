@@ -12,6 +12,8 @@ This is defence in depth, not a replacement for container isolation.
 from __future__ import annotations
 
 import os
+
+from . import sandbox_backend
 import re
 import shutil
 import subprocess
@@ -88,7 +90,7 @@ def run_python(
         return {"ok": False, "timed_out": True, "stdout": "", "stderr": "timeout"}
     output = (completed.stdout or "")[-8000:]
     error = (completed.stderr or "")[-4000:]
-    return {"ok": completed.returncode == 0, "exit_code": completed.returncode, "stdout": output, "stderr": error}
+    return {"ok": completed.returncode == 0, "exit_code": completed.returncode, "stdout": output, "stderr": error, "backend": sandbox_backend.detect().name}
 
 
 def write_text(workdir: Path, name: str, content: str) -> Path:

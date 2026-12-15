@@ -113,6 +113,17 @@ def test_code_agent_self_corrects(db, settings):
     assert res2["ok"] is False
 
 
+def test_sandbox_backend_and_optional_exporters(settings):
+    from app.services import sandbox_backend, otel_exporter, langfuse_client
+    info = sandbox_backend.describe()
+    assert info["backend"] in ("subprocess", "docker", "gvisor")
+    # no-op when unconfigured
+    assert otel_exporter.enabled(settings) is False
+    assert otel_exporter.export_span("x") is False
+    assert langfuse_client.enabled(settings) is False
+    assert langfuse_client.trace("x") is False
+
+
 def test_platform_api(client):
     login = client.post("/api/auth/owner/login", json={"password": "test-owner-password"})
     headers = {"Authorization": f"Bearer {login.json()['access_token']}"}

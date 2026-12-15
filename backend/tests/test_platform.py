@@ -124,6 +124,16 @@ def test_sandbox_backend_and_optional_exporters(settings):
     assert langfuse_client.trace("x") is False
 
 
+def test_optional_adapters(settings):
+    from app.services import openhands_adapter, temporal_client
+    assert openhands_adapter.available() is False
+    r = openhands_adapter.run("oh-ws", "do thing", settings=settings)
+    assert r["backend"] == "code_agent"
+    assert temporal_client.available() is False
+    assert temporal_client.enabled(settings) is False
+    assert temporal_client.start_workflow("x")["ok"] is False
+
+
 def test_platform_api(client):
     login = client.post("/api/auth/owner/login", json={"password": "test-owner-password"})
     headers = {"Authorization": f"Bearer {login.json()['access_token']}"}

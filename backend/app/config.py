@@ -109,6 +109,7 @@ class Settings(BaseSettings):
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""
     langfuse_host: str = ""
+    temporal_address: str = ""
 
     @property
     def data_path(self) -> Path:

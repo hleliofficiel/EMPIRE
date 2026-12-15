@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { api, getCustomerToken, money, setCustomerToken } from "../../lib/api";
+import { LanguageSwitcher, useI18n } from "../../lib/i18n";
 
 export default function PortalPage() {
+  const { t } = useI18n();
   const [mode, setMode] = useState("login");
   const [form, setForm] = useState({ email: "", name: "", password: "" });
   const [orders, setOrders] = useState([]);
@@ -49,7 +51,7 @@ export default function PortalPage() {
       setCustomerToken(data.access_token);
       setForm({ email: "", name: "", password: "" });
       await loadCustomerData();
-      setMessage("تم الدخول. / Signed in.");
+      setMessage(t("portal.signedIn"));
     } catch (err) {
       setError(err.message);
     }
@@ -64,7 +66,7 @@ export default function PortalPage() {
         method: "POST",
         body: JSON.stringify({ product_id: productId }),
       }, token);
-      setMessage(`تم إنشاء الطلب ${order.reference}. الدفع بالبطاقة عبر مزود الدفع. / Order created.`);
+      setMessage(t("portal.orderCreated", { ref: order.reference }));
       await loadCustomerData();
     } catch (err) {
       setError(err.message);
@@ -93,7 +95,7 @@ export default function PortalPage() {
       const token = getCustomerToken();
       await api("/api/portal/support", { method: "POST", body: JSON.stringify({ question }) }, token);
       setQuestion("");
-      setMessage("تم إرسال سؤالك إلى الدعم. / Question sent to support.");
+      setMessage(t("portal.questionSent"));
       await loadCustomerData();
     } catch (err) {
       setError(err.message);
@@ -102,64 +104,67 @@ export default function PortalPage() {
 
   return (
     <main style={{ maxWidth: 960, margin: "0 auto", padding: "40px 20px" }}>
-      <h1>بوابة العميل / Customer portal</h1>
-      <p className="subtitle">حسابك منفصل. الوكلاء لا يكشفون بيانات العملاء الآخرين.</p>
+      <div style={{ maxWidth: 220 }}>
+        <LanguageSwitcher />
+      </div>
+      <h1>{t("portal.title")}</h1>
+      <p className="subtitle">{t("portal.subtitle")}</p>
 
       {!loggedIn && (
         <form className="stack" onSubmit={submitAuth}>
           <div className="row">
-            <button type="button" className={mode === "login" ? "primary" : ""} onClick={() => setMode("login")}>دخول / Log in</button>
-            <button type="button" className={mode === "register" ? "primary" : ""} onClick={() => setMode("register")}>تسجيل / Register</button>
+            <button type="button" className={mode === "login" ? "primary" : ""} onClick={() => setMode("login")}>{t("portal.login")}</button>
+            <button type="button" className={mode === "register" ? "primary" : ""} onClick={() => setMode("register")}>{t("portal.register")}</button>
           </div>
           {mode === "register" && (
-            <input placeholder="الاسم / Name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
+            <input placeholder={t("portal.name")} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
           )}
-          <input type="email" placeholder="البريد / Email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
-          <input type="password" placeholder="كلمة المرور / Password (8+)" minLength={8} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />
-          <button className="primary">{mode === "login" ? "دخول / Log in" : "تسجيل / Register"}</button>
+          <input type="email" placeholder={t("portal.email")} value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
+          <input type="password" placeholder={t("portal.password")} minLength={8} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />
+          <button className="primary">{mode === "login" ? t("portal.login") : t("portal.register")}</button>
         </form>
       )}
 
       {loggedIn && (
         <>
-          <h2>المنتجات / Products</h2>
+          <h2>{t("portal.products")}</h2>
           <div className="grid">
             {products.map((product) => (
               <div className="card" key={product.id}>
                 <div className="label">{product.name}</div>
                 <div className="value">{money(product.price_cents, product.currency)}</div>
-                <button className="primary" style={{ marginTop: 10 }} onClick={() => buy(product.id)}>شراء / Buy</button>
+                <button className="primary" style={{ marginTop: 10 }} onClick={() => buy(product.id)}>{t("store.buy")}</button>
               </div>
             ))}
           </div>
 
-          <h2>طلباتي / My orders</h2>
+          <h2>{t("portal.myOrders")}</h2>
           <table>
-            <thead><tr><th>المرجع / Reference</th><th>المبلغ / Amount</th><th>الحالة / Status</th><th></th></tr></thead>
+            <thead><tr><th>{t("portal.reference")}</th><th>{t("common.amount")}</th><th>{t("common.status")}</th><th></th></tr></thead>
             <tbody>
               {orders.map((order) => (
                 <tr key={order.id}>
                   <td>{order.reference}<div className="muted">{order.description}</div></td>
                   <td>{money(order.amount_cents, order.currency)}</td>
                   <td><span className="badge">{order.status}</span></td>
-                  <td>{order.status === "pending" && <button onClick={() => checkout(order.id)}>الدفع / Pay</button>}</td>
+                  <td>{order.status === "pending" && <button onClick={() => checkout(order.id)}>{t("portal.pay")}</button>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
 
-          <h2>الدعم / Support</h2>
+          <h2>{t("portal.support")}</h2>
           <form className="stack" onSubmit={askSupport}>
-            <textarea rows={3} placeholder="سؤالك / Your question" value={question} onChange={(event) => setQuestion(event.target.value)} required minLength={3} />
-            <button className="primary">إرسال / Send</button>
+            <textarea rows={3} placeholder={t("portal.question")} value={question} onChange={(event) => setQuestion(event.target.value)} required minLength={3} />
+            <button className="primary">{t("portal.send")}</button>
           </form>
           <table style={{ marginTop: 12 }}>
-            <thead><tr><th>السؤال / Question</th><th>الرد / Answer</th><th>الحالة / Status</th></tr></thead>
+            <thead><tr><th>{t("portal.question")}</th><th>{t("portal.answer")}</th><th>{t("common.status")}</th></tr></thead>
             <tbody>
               {tickets.map((ticket) => (
                 <tr key={ticket.id}>
                   <td>{ticket.question}</td>
-                  <td>{ticket.answer || <span className="muted">قيد المعالجة / pending</span>}</td>
+                  <td>{ticket.answer || <span className="muted">{t("portal.pending")}</span>}</td>
                   <td><span className="badge">{ticket.status}</span></td>
                 </tr>
               ))}

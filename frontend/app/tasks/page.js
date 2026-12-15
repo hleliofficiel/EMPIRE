@@ -4,11 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Shell from "../../components/Shell";
 import { api } from "../../lib/api";
+import { useI18n } from "../../lib/i18n";
 
 const AGENTS = ["ceo", "research", "strategy", "developer", "product", "marketing", "sales", "support", "finance", "risk"];
 
 export default function TasksPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [tasks, setTasks] = useState([]);
   const [form, setForm] = useState({ title: "", assigned_to: "research", kind: "research_topic", description: "", priority: 5 });
   const [filter, setFilter] = useState("");
@@ -40,7 +42,7 @@ export default function TasksPage() {
         body: JSON.stringify({ ...form, priority: Number(form.priority) }),
       });
       setForm({ ...form, title: "", description: "" });
-      setMessage("تمت إضافة المهمة إلى الطابور. / Task queued.");
+      setMessage(t("tasks.queued"));
       await load();
     } catch (err) {
       setError(err.message);
@@ -49,30 +51,30 @@ export default function TasksPage() {
 
   return (
     <Shell>
-      <h1>المهام / Tasks</h1>
-      <p className="subtitle">طابور المهام مع الأولوية وإعادة المحاولة. / Priority queue with retries.</p>
+      <h1>{t("tasks.title")}</h1>
+      <p className="subtitle">{t("tasks.subtitle")}</p>
 
       <form className="stack" onSubmit={submit}>
-        <input placeholder="عنوان المهمة / Task title" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} required minLength={3} />
+        <input placeholder={t("tasks.titlePlaceholder")} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} required minLength={3} />
         <select value={form.assigned_to} onChange={(event) => setForm({ ...form, assigned_to: event.target.value })}>
           {AGENTS.map((agent) => <option key={agent} value={agent}>{agent}</option>)}
         </select>
-        <input placeholder="نوع المهمة / Kind" value={form.kind} onChange={(event) => setForm({ ...form, kind: event.target.value })} />
-        <textarea placeholder="وصف / Description" rows={3} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
+        <input placeholder={t("tasks.kind")} value={form.kind} onChange={(event) => setForm({ ...form, kind: event.target.value })} />
+        <textarea placeholder={t("tasks.description")} rows={3} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
         <input type="number" min="1" max="9" value={form.priority} onChange={(event) => setForm({ ...form, priority: event.target.value })} />
-        <button className="primary">إضافة / Add task</button>
+        <button className="primary">{t("tasks.add")}</button>
       </form>
 
       <div className="row" style={{ margin: "20px 0 10px" }}>
         <select style={{ maxWidth: 220 }} value={filter} onChange={(event) => setFilter(event.target.value)}>
-          <option value="">كل الحالات / All</option>
+          <option value="">{t("tasks.all")}</option>
           {["queued", "running", "blocked", "done", "failed"].map((status) => <option key={status} value={status}>{status}</option>)}
         </select>
-        <button onClick={load}>تحديث / Refresh</button>
+        <button onClick={load}>{t("common.refresh")}</button>
       </div>
 
       <table>
-        <thead><tr><th>#</th><th>المهمة / Task</th><th>الوكيل / Agent</th><th>الحالة / Status</th><th>المحاولات / Attempts</th><th>الخطأ / Error</th></tr></thead>
+        <thead><tr><th>#</th><th>{t("common.task")}</th><th>{t("common.agent")}</th><th>{t("common.status")}</th><th>{t("tasks.attempts")}</th><th>{t("tasks.error")}</th></tr></thead>
         <tbody>
           {tasks.map((task) => (
             <tr key={task.id}>

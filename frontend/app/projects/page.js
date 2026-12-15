@@ -4,9 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Shell from "../../components/Shell";
 import { api, money } from "../../lib/api";
+import { useI18n } from "../../lib/i18n";
 
 export default function ProjectsPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [projects, setProjects] = useState([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(null);
@@ -45,20 +47,20 @@ export default function ProjectsPage() {
 
   return (
     <Shell>
-      <h1>المشاريع / Projects</h1>
-      <p className="subtitle">كل مشروع له ميزانية وأداء منفصل. / Each project has its own budget and performance.</p>
-      {projects.length === 0 && <p className="muted">لا توجد مشاريع بعد. / No projects yet.</p>}
+      <h1>{t("proj.title")}</h1>
+      <p className="subtitle">{t("proj.subtitle")}</p>
+      {projects.length === 0 && <p className="muted">{t("proj.empty")}</p>}
       {projects.length > 0 && (
         <table>
           <thead>
             <tr>
               <th>#</th>
-              <th>الاسم / Name</th>
-              <th>الحالة / Status</th>
-              <th>الميزانية / Budget</th>
-              <th>المصروف / Spent</th>
-              <th>الإيراد / Revenue</th>
-              <th>إجراءات / Actions</th>
+              <th>{t("proj.name")}</th>
+              <th>{t("common.status")}</th>
+              <th>{t("proj.budget")}</th>
+              <th>{t("proj.spent")}</th>
+              <th>{t("proj.revenue")}</th>
+              <th>{t("common.actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -82,12 +84,12 @@ export default function ProjectsPage() {
                   <div className="row">
                     {project.status === "proposed" && (
                       <button className="primary" disabled={busy === project.id} onClick={() => act(project.id, "approve")}>
-                        موافقة / Approve
+                        {t("common.approve")}
                       </button>
                     )}
                     {project.status !== "stopped" && (
                       <button className="danger" disabled={busy === project.id} onClick={() => act(project.id, "stop")}>
-                        إيقاف / Stop
+                        {t("proj.stop")}
                       </button>
                     )}
                   </div>

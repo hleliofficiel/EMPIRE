@@ -1,4 +1,5 @@
 import "./globals.css";
+import { I18nProvider } from "../lib/i18n";
 
 export const metadata = {
   title: {
@@ -28,8 +29,10 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ar" dir="rtl">
-      <body>{children}</body>
+    <html lang="en" dir="ltr">
+      <body>
+        <I18nProvider>{children}</I18nProvider>
+      </body>
     </html>
   );
 }

@@ -9,7 +9,8 @@
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](backend/requirements.txt)
 [![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=nextdotjs)](frontend/package.json)
-[![Tests](https://img.shields.io/badge/tests-47%20passed-brightgreen)](docs/PHASES.md)
+[![Tests](https://img.shields.io/badge/tests-50%20passed-brightgreen)](docs/PHASES.md)
+[![Languages](https://img.shields.io/badge/languages-8-informational)](#-اللغات)
 [![Docker](https://img.shields.io/badge/Docker%20Compose-ready-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
 
 [نظرة عامة](#-نظرة-عامة) · [المزايا](#-ماذا-يفعل-النظام) · [البدء السريع](#-البدء-السريع) · [الوثائق](#-الوثائق) · [English](#autonomous-ai-empire)
@@ -29,11 +30,19 @@
 - 💰 **تدير المال** بميزانية لكل مشروع، وسقف إنفاق، واحتياطي تشغيلي، وتوزيع أرباح بموافقتك.
 - 📲 **ترسل التقارير** اليومية والأسبوعية والشهرية إلى Telegram، وتطلب موافقتك عند أي قرار مهم.
 
-> هذا المستودع يحتوي **تنفيذاً كاملاً عاملاً**، وليس وثيقة تصميم. الخلفية تحتوي 47 اختباراً آلياً وواجهة Next.js تُبنى بنجاح.
+> هذا المستودع يحتوي **تنفيذاً كاملاً عاملاً**، وليس وثيقة تصميم. الخلفية تحتوي 50 اختباراً آلياً وواجهة Next.js تُبنى بنجاح.
+
+### 🌐 اللغات
+
+اللغة الرئيسية هي **الإنجليزية**. تدعم اللوحة والمتجر وبوابة العميل وبوت Telegram أيضاً: العربية (RTL)، الفرنسية، الألمانية، التركية، الصينية، الروسية، والإسبانية — **8 لغات كاملة** مع تبديل فوري من الواجهة ومن البوت عبر `/language <code>`. لإضافة لغة جديدة أضف ملفاً في `frontend/lib/locales/` وسجّله في `frontend/lib/i18n.js` وأضف كتالوجها في `backend/app/services/i18n.py`.
 
 <img src="docs/screenshot-dashboard.png" alt="لوحة تحكم AUTONOMOUS AI EMPIRE" width="760">
 
 <sub>لوحة التحكم: 10 وكلاء نشطون، سجل تدقيق سليم، وطلبات المالك في مكان واحد.</sub>
+
+<img src="docs/screenshot-dashboard-ar.png" alt="لوحة التحكم بالعربية" width="760">
+
+<sub>نفس اللوحة بالعربية (RTL) مع قائمة اختيار اللغة.</sub>
 
 ---
 
@@ -204,7 +213,14 @@ track money and report to you on Telegram. You remain the legal owner and keep
 final control of money, accounts and security.
 
 This repository contains a working implementation, not a design document.
-The backend has 47 automated tests; run them with the command below.
+The backend has 50 automated tests; run them with the command below.
+
+**Languages:** English is the primary language. The dashboard, store, customer
+portal and Telegram owner bot also speak Arabic (RTL), French, German, Turkish,
+Chinese, Russian and Spanish — eight complete languages. Switch instantly from
+the UI language menu or with `/language <code>` in Telegram. To add a language,
+add `frontend/lib/locales/<code>.js`, register it in `frontend/lib/i18n.js`, and
+add its catalog to `backend/app/services/i18n.py`.
 
 <img src="docs/screenshot-dashboard.png" alt="AUTONOMOUS AI EMPIRE owner dashboard" width="760">
 

@@ -72,6 +72,16 @@ messages from any user other than the owner.
 | `/project_approve <id>` | Approve a project budget |
 | `/project_stop <id>` | Stop a project |
 | `/improvements` | Self-improvement proposals |
+| `/language <code>` | Set the bot language: `en`, `ar`, `fr`, `de`, `tr`, `zh`, `ru`, `es` |
+| `/languages` | List supported languages |
+
+### Bot languages
+
+English is the default and the main language. Send `/language ar` (or `fr`, `de`,
+`tr`, `zh`, `ru`, `es`) to make the bot reply in that language. The choice is
+saved in the settings table as `owner_language` and applies to every command
+reply and pause/resume notification. The CEO agent answers free text in the
+language the owner uses.
 
 Any other text is a conversation with the CEO agent. Arabic and English are
 supported. Without an AI key the bot says so and points to the data commands.

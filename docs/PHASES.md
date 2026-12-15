@@ -9,7 +9,7 @@ Backend test command and result:
 ```bash
 cd backend
 .venv/bin/python -m pytest -q
-# 47 passed
+# 50 passed
 ```
 
 Frontend check:

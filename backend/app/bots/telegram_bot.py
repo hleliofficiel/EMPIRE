@@ -43,7 +43,7 @@ def build_application(settings: Settings | None = None) -> Application:
     if not settings.telegram_bot_token:
         raise RuntimeError("TELEGRAM_BOT_TOKEN is not set")
     application = Application.builder().token(settings.telegram_bot_token).build()
-    application.add_handler(CommandHandler(["start", "help", "status", "agents", "projects", "opportunities",
+    application.add_handler(CommandHandler(["start", "help", "language", "languages", "status", "agents", "projects", "opportunities",
                                             "revenue", "expenses", "profit", "budget", "customers", "sales",
                                             "tasks", "logs", "report", "pause", "resume", "shutdown",
                                             "withdrawals", "withdraw", "confirm_withdrawal", "services",

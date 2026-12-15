@@ -4,9 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Shell from "../../components/Shell";
 import { api, money } from "../../lib/api";
+import { useI18n } from "../../lib/i18n";
 
 export default function FinancePage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [budget, setBudget] = useState(null);
   const [profit, setProfit] = useState(null);
   const [policies, setPolicies] = useState([]);
@@ -54,7 +56,7 @@ export default function FinancePage() {
         innovation_pct: Number(split.innovation_pct),
       };
       await api("/api/finance/policy", { method: "POST", body: JSON.stringify(body) });
-      setMessage("تم إنشاء اقتراح سياسة. وافق عليه لتفعيله. / Proposal created. Approve it to activate.");
+      setMessage(t("fin.proposalCreated"));
       await load();
     } catch (err) {
       setError(err.message);
@@ -85,7 +87,7 @@ export default function FinancePage() {
         body: JSON.stringify({ amount_cents: cents, note: "owner request" }),
       });
       setAmount("");
-      setMessage("تم تسجيل طلب السحب. حوّل المبلغ من حساب الشركة ثم أكّده. / Recorded. Transfer the money, then confirm.");
+      setMessage(t("fin.withdrawalRecorded"));
       await load();
     } catch (err) {
       setError(err.message);
@@ -112,30 +114,30 @@ export default function FinancePage() {
 
   return (
     <Shell>
-      <h1>المالية / Finance</h1>
-      <p className="subtitle">لا يُعد الدفع إيراداً قبل تأكيده من مزود الدفع. / A payment is revenue only after provider confirmation.</p>
+      <h1>{t("fin.title")}</h1>
+      <p className="subtitle">{t("fin.subtitle")}</p>
 
       {profit && (
         <div className="grid">
-          <div className="card"><div className="label">إجمالي الإيراد / Gross revenue</div><div className="value">{money(profit.gross_revenue_cents)}</div></div>
-          <div className="card"><div className="label">الاستردادات / Refunds</div><div className="value">{money(profit.refunds_cents)}</div></div>
-          <div className="card"><div className="label">رسوم الدفع / Fees</div><div className="value">{money(profit.fees_cents)}</div></div>
-          <div className="card"><div className="label">صافي الربح / Net profit</div><div className="value">{money(profit.net_profit_cents)}</div></div>
-          <div className="card"><div className="label">قابل للسحب / Distributable</div><div className="value">{money(profit.distributable_to_owner_cents)}</div></div>
+          <div className="card"><div className="label">{t("fin.grossRevenue")}</div><div className="value">{money(profit.gross_revenue_cents)}</div></div>
+          <div className="card"><div className="label">{t("fin.refunds")}</div><div className="value">{money(profit.refunds_cents)}</div></div>
+          <div className="card"><div className="label">{t("fin.fees")}</div><div className="value">{money(profit.fees_cents)}</div></div>
+          <div className="card"><div className="label">{t("fin.netProfit")}</div><div className="value">{money(profit.net_profit_cents)}</div></div>
+          <div className="card"><div className="label">{t("fin.distributable")}</div><div className="value">{money(profit.distributable_to_owner_cents)}</div></div>
         </div>
       )}
 
       {budget && (
         <>
-          <h2>الميزانية / Budget</h2>
+          <h2>{t("fin.budget")}</h2>
           <p>
-            النقد المتاح <strong>{money(budget.available_cash_cents)}</strong> · الاحتياطي {money(budget.reserved_cents)} · حد الإنفاق التلقائي {money(budget.auto_spend_limit_cents)} ({budget.auto_spend_enabled ? "مفعل" : "معطل"}).
+            {t("fin.availableCash")} <strong>{money(budget.available_cash_cents)}</strong> · {t("fin.reserve")} {money(budget.reserved_cents)} · {t("fin.autoSpendLimit")} {money(budget.auto_spend_limit_cents)} ({budget.auto_spend_enabled ? t("fin.enabled") : t("fin.disabled")}).
           </p>
-          <p className="muted">ميزانية الذكاء الاصطناعي المتبقية هذا الشهر: {money(budget.ai_budget_remaining_cents)}</p>
+          <p className="muted">{t("fin.aiBudgetLeft")} {money(budget.ai_budget_remaining_cents)}</p>
         </>
       )}
 
-      <h2>سياسة توزيع الأرباح / Profit policy</h2>
+      <h2>{t("fin.profitPolicy")}</h2>
       <form className="row" onSubmit={propose} style={{ marginBottom: 12 }}>
         {["owner_pct", "reserve_pct", "reinvest_pct", "innovation_pct"].map((key) => (
           <label key={key} style={{ width: 130 }}>
@@ -149,11 +151,11 @@ export default function FinancePage() {
             />
           </label>
         ))}
-        <button className="primary">اقترح / Propose</button>
+        <button className="primary">{t("fin.propose")}</button>
       </form>
       <table>
         <thead>
-          <tr><th>#</th><th>المالك / Owner</th><th>الاحتياطي / Reserve</th><th>إعادة الاستثمار / Reinvest</th><th>الابتكار / Innovation</th><th>الحالة / Status</th><th></th></tr>
+          <tr><th>#</th><th>{t("fin.owner")}</th><th>{t("fin.reserve")}</th><th>{t("fin.reinvest")}</th><th>{t("fin.innovation")}</th><th>{t("common.status")}</th><th></th></tr>
         </thead>
         <tbody>
           {policies.map((policy) => (
@@ -163,44 +165,44 @@ export default function FinancePage() {
               <td>{policy.reserve_pct}%</td>
               <td>{policy.reinvest_pct}%</td>
               <td>{policy.innovation_pct}%</td>
-              <td><span className={`badge ${policy.active ? "good" : "warn"}`}>{policy.active ? "نشطة" : "مقترحة"}</span></td>
-              <td>{!policy.active && <button onClick={() => approvePolicy(policy.id)}>موافقة / Approve</button>}</td>
+              <td><span className={`badge ${policy.active ? "good" : "warn"}`}>{policy.active ? t("fin.active") : t("fin.proposed")}</span></td>
+              <td>{!policy.active && <button onClick={() => approvePolicy(policy.id)}>{t("common.approve")}</button>}</td>
             </tr>
           ))}
         </tbody>
       </table>
 
-      <h2>السحب / Withdrawals</h2>
+      <h2>{t("fin.withdrawals")}</h2>
       {withdrawals && (
         <p>
-          متاح للسحب: <strong>{money(withdrawals.distributable_to_owner_cents)}</strong> · مدفوع: {money(withdrawals.paid_cents)}
+          {t("fin.withdrawable")} <strong>{money(withdrawals.distributable_to_owner_cents)}</strong> · {t("fin.paid")} {money(withdrawals.paid_cents)}
         </p>
       )}
       <form className="row" onSubmit={requestWithdrawal} style={{ marginBottom: 12 }}>
         <label style={{ width: 200 }}>
-          <span className="muted">المبلغ / Amount</span>
+          <span className="muted">{t("common.amount")}</span>
           <input type="number" step="0.01" min="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required />
         </label>
-        <button className="primary">طلب سحب / Request</button>
+        <button className="primary">{t("fin.request")}</button>
       </form>
-      <p className="muted">النظام لا يحوّل الأموال بنفسه. أنت تحوّل من حساب الشركة ثم تؤكد.</p>
+      <p className="muted">{t("fin.withdrawNote")}</p>
       <table>
-        <thead><tr><th>#</th><th>المبلغ / Amount</th><th>الحالة / Status</th><th></th></tr></thead>
+        <thead><tr><th>#</th><th>{t("common.amount")}</th><th>{t("common.status")}</th><th></th></tr></thead>
         <tbody>
           {(withdrawals?.items || []).map((item) => (
             <tr key={item.id}>
               <td>{item.id}</td>
               <td>{money(item.amount_cents)}</td>
               <td><span className="badge">{item.status}</span></td>
-              <td>{item.status !== "paid" && <button onClick={() => confirmWithdrawal(item.id)}>تأكيد الدفع / Confirm paid</button>}</td>
+              <td>{item.status !== "paid" && <button onClick={() => confirmWithdrawal(item.id)}>{t("fin.confirmPaid")}</button>}</td>
             </tr>
           ))}
         </tbody>
       </table>
 
-      <h2>المدفوعات / Payments</h2>
+      <h2>{t("fin.payments")}</h2>
       <table>
-        <thead><tr><th>#</th><th>المزود / Provider</th><th>المبلغ / Amount</th><th>الرسوم / Fee</th><th>الحالة / Status</th><th></th></tr></thead>
+        <thead><tr><th>#</th><th>{t("fin.provider")}</th><th>{t("common.amount")}</th><th>{t("fin.fee")}</th><th>{t("common.status")}</th><th></th></tr></thead>
         <tbody>
           {(revenue?.payments || []).map((payment) => (
             <tr key={payment.id}>
@@ -209,7 +211,7 @@ export default function FinancePage() {
               <td>{money(payment.amount_cents, payment.currency)}</td>
               <td>{money(payment.fee_cents, payment.currency)}</td>
               <td><span className="badge">{payment.status}</span></td>
-              <td>{payment.status === "confirmed" && <button onClick={() => settle(payment.id)}>تسوية بنكية / Settle</button>}</td>
+              <td>{payment.status === "confirmed" && <button onClick={() => settle(payment.id)}>{t("fin.settle")}</button>}</td>
             </tr>
           ))}
         </tbody>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Shell from "../components/Shell";
 import { api, money } from "../lib/api";
+import { useI18n } from "../lib/i18n";
 
 function Card({ label, value, hint }) {
   return (
@@ -17,6 +18,7 @@ function Card({ label, value, hint }) {
 
 export default function Dashboard() {
   const router = useRouter();
+  const { t } = useI18n();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -52,8 +54,8 @@ export default function Dashboard() {
   if (!data) {
     return (
       <Shell>
-        <h1>لوحة التحكم</h1>
-        <p className="subtitle">{error || "جارٍ التحميل… / Loading…"}</p>
+        <h1>{t("dash.title")}</h1>
+        <p className="subtitle">{error || t("common.loading")}</p>
       </Shell>
     );
   }
@@ -63,46 +65,46 @@ export default function Dashboard() {
 
   return (
     <Shell>
-      <h1>لوحة التحكم</h1>
+      <h1>{t("dash.title")}</h1>
       <p className="subtitle">
-        {data.status.company} — {status.paused ? "متوقف مؤقتاً / paused" : "يعمل / running"}
+        {data.status.company} — {status.paused ? t("dash.paused") : t("dash.running")}
       </p>
       <div className="row" style={{ marginBottom: 18 }}>
         <button className="primary" disabled={busy} onClick={() => toggle(true)}>
-          إيقاف مؤقت / Pause
+          {t("dash.pause")}
         </button>
         <button disabled={busy} onClick={() => toggle(false)}>
-          استئناف / Resume
+          {t("dash.resume")}
         </button>
         <span className={`badge ${data.audit.ok ? "good" : "bad"}`}>
-          سجل التدقيق / Audit: {data.audit.ok ? "سليم" : "مكسور"}
+          {t("dash.audit")}: {data.audit.ok ? t("dash.auditOk") : t("dash.auditBroken")}
         </span>
       </div>
 
       <div className="grid">
-        <Card label="صافي الربح / Net profit" value={money(f.net_profit_cents, f.currency)} />
-        <Card label="الإيرادات المؤكدة / Confirmed revenue" value={money(f.gross_revenue_cents, f.currency)} />
-        <Card label="المصروفات / Expenses" value={money(f.operating_expenses_cents + f.infrastructure_cents, f.currency)} />
-        <Card label="تكلفة الذكاء الاصطناعي / AI cost" value={money(f.ai_costs_cents, f.currency)} />
-        <Card label="النقد المتاح / Available cash" value={money(f.available_cash_cents, f.currency)} hint={`الاحتياطي / reserve ${money(f.reserved_cents, f.currency)}`} />
-        <Card label="قابل للسحب / Distributable to owner" value={money(f.distributable_to_owner_cents, f.currency)} />
-        <Card label="الوكلاء النشطون / Active agents" value={`${status.agents_active}/${status.agents_total}`} />
-        <Card label="المشاريع الحية / Live projects" value={status.projects.live} hint={`${status.projects.total} إجمالي / total`} />
-        <Card label="الفرص / Opportunities" value={status.opportunities.total} hint={`${status.opportunities.selected} مختارة / selected`} />
-        <Card label="العملاء / Customers" value={data.counts.customers} />
-        <Card label="المبيعات المدفوعة / Paid orders" value={data.counts.paid_orders} />
-        <Card label="طلبات المالك / Owner requests" value={data.counts.owner_requests_pending} />
+        <Card label={t("dash.netProfit")} value={money(f.net_profit_cents, f.currency)} />
+        <Card label={t("dash.confirmedRevenue")} value={money(f.gross_revenue_cents, f.currency)} />
+        <Card label={t("dash.expenses")} value={money(f.operating_expenses_cents + f.infrastructure_cents, f.currency)} />
+        <Card label={t("dash.aiCost")} value={money(f.ai_costs_cents, f.currency)} />
+        <Card label={t("dash.availableCash")} value={money(f.available_cash_cents, f.currency)} hint={`${t("dash.reserve")} ${money(f.reserved_cents, f.currency)}`} />
+        <Card label={t("dash.distributable")} value={money(f.distributable_to_owner_cents, f.currency)} />
+        <Card label={t("dash.activeAgents")} value={`${status.agents_active}/${status.agents_total}`} />
+        <Card label={t("dash.liveProjects")} value={status.projects.live} hint={`${status.projects.total} ${t("dash.total")}`} />
+        <Card label={t("dash.opportunities")} value={status.opportunities.total} hint={`${status.opportunities.selected} ${t("dash.selected")}`} />
+        <Card label={t("dash.customers")} value={data.counts.customers} />
+        <Card label={t("dash.paidOrders")} value={data.counts.paid_orders} />
+        <Card label={t("dash.ownerRequests")} value={data.counts.owner_requests_pending} />
       </div>
 
-      <h2>الوكلاء / Agents</h2>
+      <h2>{t("dash.agents")}</h2>
       <table>
         <thead>
           <tr>
-            <th>الوكيل / Agent</th>
-            <th>الحالة / Status</th>
-            <th>مكتمل / Done</th>
-            <th>فشل / Failed</th>
-            <th>الأداء / Score</th>
+            <th>{t("common.agent")}</th>
+            <th>{t("common.status")}</th>
+            <th>{t("dash.done")}</th>
+            <th>{t("dash.failed")}</th>
+            <th>{t("dash.score")}</th>
           </tr>
         </thead>
         <tbody>
@@ -122,15 +124,15 @@ export default function Dashboard() {
         </tbody>
       </table>
 
-      <h2>آخر المهام / Recent tasks</h2>
+      <h2>{t("dash.recentTasks")}</h2>
       <table>
         <thead>
           <tr>
             <th>#</th>
-            <th>المهمة / Task</th>
-            <th>الوكيل / Agent</th>
-            <th>الحالة / Status</th>
-            <th>الأولوية / Priority</th>
+            <th>{t("common.task")}</th>
+            <th>{t("common.agent")}</th>
+            <th>{t("common.status")}</th>
+            <th>{t("dash.priority")}</th>
           </tr>
         </thead>
         <tbody>
@@ -150,14 +152,14 @@ export default function Dashboard() {
         </tbody>
       </table>
 
-      <h2>آخر رسائل الوكلاء / Agent messages</h2>
+      <h2>{t("dash.agentMessages")}</h2>
       <table>
         <thead>
           <tr>
-            <th>من / From</th>
-            <th>إلى / To</th>
-            <th>النوع / Kind</th>
-            <th>النص / Content</th>
+            <th>{t("dash.from")}</th>
+            <th>{t("dash.to")}</th>
+            <th>{t("dash.kind")}</th>
+            <th>{t("dash.content")}</th>
           </tr>
         </thead>
         <tbody>

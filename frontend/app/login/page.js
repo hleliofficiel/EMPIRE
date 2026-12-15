@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, setToken } from "../../lib/api";
+import { LanguageSwitcher, useI18n } from "../../lib/i18n";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,10 +33,10 @@ export default function LoginPage() {
   return (
     <main style={{ maxWidth: 420, margin: "12vh auto", padding: 24 }}>
       <h1>AUTONOMOUS AI EMPIRE</h1>
-      <p className="subtitle">دخول المالك / Owner sign in</p>
+      <p className="subtitle">{t("login.title")}</p>
       <form className="stack" onSubmit={submit}>
         <label>
-          كلمة المرور / Password
+          {t("login.password")}
           <input
             type="password"
             value={password}
@@ -44,13 +46,16 @@ export default function LoginPage() {
           />
         </label>
         <button className="primary" disabled={busy}>
-          {busy ? "..." : "دخول / Sign in"}
+          {busy ? "..." : t("login.signin")}
         </button>
         {error && <p className="error">{error}</p>}
       </form>
       <p className="muted" style={{ marginTop: 18 }}>
-        كلمة المرور تأتي من <span className="mono">OWNER_PASSWORD</span> في ملف .env.
+        {t("login.hintBefore")} <span className="mono">OWNER_PASSWORD</span> {t("login.hintAfter")}
       </p>
+      <div style={{ marginTop: 8 }}>
+        <LanguageSwitcher />
+      </div>
     </main>
   );
 }

@@ -4,7 +4,7 @@
 
 ### A self-running digital business organization for your Linux VPS
 
-**Ten AI agents research markets, choose projects, build products, market and sell them, manage money, answer your questions on Telegram, develop themselves, and use their own private browser. You stay the owner and keep final control.**
+**Eleven AI agents research markets, choose projects, build products, market and sell them, manage money, answer your questions on Telegram, develop themselves, use a private browser, and run a self-correcting software factory. You stay the owner and keep final control.**
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](backend/requirements.txt)
@@ -50,6 +50,7 @@ This repository is a working implementation, not a design document. It turns one
 | Customer Support | Answer from verified knowledge, escalate the rest |
 | Finance | Budget, costs, allocation, monthly close |
 | Risk & Compliance | Audit chain, permissions, spending controls |
+| Software Factory | Write, test and repair code in a sandbox with evidence |
 
 Agents coordinate through a database task queue with priorities, retries, deduplication keys, circuit breakers and an internal message log. Each agent has an explicit permission list. See [docs/CAPABILITIES.md](docs/CAPABILITIES.md) for owner Q&A, self-development, the private browser and website signups.
 
@@ -61,16 +62,21 @@ English is the primary language. The dashboard, store, customer portal and Teleg
 
 ```text
 backend/                     FastAPI, agents, services, tests
-  app/agents/                10 agents, registry, base permissions and shared tools
+  app/agents/                11 agents, registry, base permissions and shared tools
   app/services/              finance, research, AI providers, tasks, memory,
                              lifecycle, payments, acquisition, improvements,
                              sandbox, owner requests, orchestration, browser,
-                             self_development, secrets_vault, owner_qa
+                             self_development, secrets_vault, owner_qa,
+                             cognitive (memory cortex, knowledge graph, tool
+                             registry, tracing, approvals, specialists,
+                             reflection), vector store (Qdrant + fallback),
+                             software factory, observability, workflows,
+                             MCP gateway, model intelligence, code agent
   app/api/                   owner API, customer portal, webhooks, dashboard, capabilities
   app/bots/telegram_bot.py   long-polling bot
   app/worker.py              APScheduler loops (queue, notifications, daily/weekly/monthly)
   app/celery_app.py          optional Redis/Celery alternative
-  tests/                     pytest suite (61 tests)
+  tests/                     pytest suite (83 tests)
 frontend/                    Next.js dashboard, storefront and customer portal
 infra/                       Nginx, Prometheus, Grafana, backup script
 docker-compose.yml           PostgreSQL, Redis, Qdrant, API, worker, Nginx, monitoring
@@ -158,7 +164,7 @@ The API reference is at `/api/docs`. Health checks: `/healthz`, `/readyz`, `/met
 - The system needs at least one AI provider and one search provider to operate fully. Without them it raises owner requests, answers you from live data, and stays idle instead of inventing data.
 - Payment webhooks are verified with the Stripe signing secret. The PayPal endpoint accepts events only when PayPal credentials are configured; verify webhooks in your PayPal account settings.
 - Website signup fills common signup forms. Sites with CAPTCHA or email confirmation wait for the owner instead of bypassing the check.
-- Qdrant is part of the stack for vector search, but memory in this version uses text search. No vector index is built yet.
+- Vector memory uses Qdrant when available and falls back to an in-process cosine store. Embeddings are deterministic hashing (offline).
 - Legal, tax and accounting decisions stay with you.
 
 ## Keywords

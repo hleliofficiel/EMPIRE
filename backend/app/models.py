@@ -652,6 +652,56 @@ class SpecialistAgent(TimestampMixin, Base):
     config: Mapped[str] = mapped_column(Text, default="{}")
 
 
+class TechCandidate(TimestampMixin, Base):
+    """A discovered open-source candidate under evaluation."""
+
+    __tablename__ = "tech_candidates"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(200), index=True)
+    source: Mapped[str] = mapped_column(String(60), default="github")  # github|gitlab|codeberg|...
+    repo_url: Mapped[str] = mapped_column(String(600), default="")
+    category: Mapped[str] = mapped_column(String(80), default="")
+    license: Mapped[str] = mapped_column(String(120), default="")
+    stars: Mapped[int] = mapped_column(Integer, default=0)
+    last_commit_at: Mapped[str] = mapped_column(String(40), default="")
+    description: Mapped[str] = mapped_column(Text, default="")
+    state: Mapped[str] = mapped_column(String(24), default="DISCOVERED")  # DISCOVERED|UNDER_REVIEW|APPROVED|INTEGRATING|TESTING|VERIFIED|DEPLOYED|DEPRECATED|REJECTED
+    security_notes: Mapped[str] = mapped_column(Text, default="")
+    integration_notes: Mapped[str] = mapped_column(Text, default="")
+    version: Mapped[str] = mapped_column(String(80), default="")
+    evaluated_by: Mapped[str] = mapped_column(String(64), default="system")
+
+
+class CapabilityMatrix(TimestampMixin, Base):
+    """Capability -> provider mapping."""
+
+    __tablename__ = "capability_matrix"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    capability: Mapped[str] = mapped_column(String(160), index=True)
+    provider: Mapped[str] = mapped_column(String(200), default="")
+    state: Mapped[str] = mapped_column(String(24), default="DEPLOYED")
+    tech_candidate_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    notes: Mapped[str] = mapped_column(Text, default="")
+
+
+class TaskVerification(Base):
+    """Evidence that a task's claimed output is real."""
+
+    __tablename__ = "task_verifications"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    task_id: Mapped[int] = mapped_column(Integer, index=True)
+    kind: Mapped[str] = mapped_column(String(40), default="manual")  # file|test|api|deploy|db|manual
+    evidence: Mapped[str] = mapped_column(Text, default="{}")  # JSON
+    verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    verified_by: Mapped[str] = mapped_column(String(64), default="")
+    note: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class SelfDevelopmentRun(Base):
     __tablename__ = "self_development_runs"
 

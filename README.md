@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏛️ AUTONOMOUS AI EMPIRE
+# AUTONOMOUS AI EMPIRE
 
 ### A self-running digital business organization for your Linux VPS
 

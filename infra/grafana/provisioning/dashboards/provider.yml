@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: Empire
+    orgId: 1
+    folder: Empire
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /etc/grafana/provisioning/dashboards

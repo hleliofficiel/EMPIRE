@@ -1,0 +1,32 @@
+{
+  "title": "AUTONOMOUS AI EMPIRE - API",
+  "uid": "empire-api",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "API up",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "expr": "up{job=\"empire-api\"}", "refId": "A" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Requests per minute",
+      "gridPos": { "h": 6, "w": 18, "x": 6, "y": 0 },
+      "targets": [
+        { "expr": "sum(rate(empire_http_requests_total[1m])) * 60", "refId": "A" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Requests by route",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 6 },
+      "targets": [
+        { "expr": "sum by (path) (rate(empire_http_requests_total[5m]))", "refId": "A" }
+      ]
+    }
+  ]
+}

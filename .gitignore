@@ -1,0 +1,27 @@
+# Secrets and local data
+.env
+*.env
+!.env.example
+data/
+backend/.venv/
+*.db
+*.sqlite3
+infra/nginx/certs/*
+!infra/nginx/certs/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+.next/
+out/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
